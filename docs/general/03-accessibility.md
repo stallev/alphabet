@@ -251,7 +251,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
-} from '@/components/ui/dialog';
+} from '@/shared/ui/Dialog';
 
 function DeleteConfirmDialog({
   open,

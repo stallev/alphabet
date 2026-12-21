@@ -4,8 +4,8 @@ globs:
   - "proxy.ts"
   - "middleware.ts"
   - "app/api/**"
-  - "src/actions/**"
-  - "src/data/**"
+  - "games/**/server/actions/**"
+  - "server/**"
   - "next.config.*"
   - "components/**"
 alwaysApply: false

@@ -1,5 +1,5 @@
 ﻿---
-description: Toast после мутаций данных (create/update/delete) — apps/web
+description: Toast после мутаций данных (create/update/delete) — Circle
 globs:
   - **/*.tsx
   - actions/**/*.ts
@@ -19,13 +19,13 @@ alwaysApply: true
 ## Длительность
 
 - Стандарт: **`2000` ms (2 s)** для success/error toasts после мутаций.
-- Константа: `lib/ui/product-toast.ts` → `PRODUCT_TOAST_DURATION_MS`.
+- Константа: `shared/ui/product-toast.ts` → `PRODUCT_TOAST_DURATION_MS`.
 
 ## Реализация
 
 - Глобальный `Toaster` в корневом layout; не дублировать провайдеры.
 - При **редиректе после Server Action** toast из того же обработчика не сработает — **query-параметр** на целевом URL + клиентский компонент с `useSearchParams` + `toast` + `router.replace` без query.
-- Тексты — из `@/lib/messages`, не дублировать строки в action и UI.
+- Тексты — из `shared/i18n/dictionaries/{ru,en}.ts`, не дублировать строки в action и UI.
 
 ## Примеры (EdenGames)
 

@@ -1,6 +1,6 @@
-# Next.js guidelines — EdenGames
+# Next.js guidelines — Circle
 
-**Baseline:** Next.js **16.4.5** App Router · Vercel · Neon + Prisma  
+**Baseline:** Next.js **16.5.3** App Router · Vercel · Neon + Prisma\
 **Методология:** [`ai_first_methodology.md`](../../meta/ai_first_methodology.md)  
 **Контракт рантайма:** ADR-005 (создаётся в R01-CU7)
 

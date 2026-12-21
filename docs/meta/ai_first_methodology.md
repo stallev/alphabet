@@ -1,4 +1,4 @@
-# AI-First Methodology — EdenGames
+# AI-First Methodology — Circle
 
 **Тип:** Meta  
 **Статус:** Canonical  
@@ -11,7 +11,7 @@
 
 ## Введение
 
-Документ описывает AI-first подход к разработке **EdenGames** — каталога христианских командных игр на **Next.js 16.4.5** (single-app репозиторий). Документация — runtime-инструкция для агентов: контракты и спецификации важнее импровизации.
+Документ описывает AI-first подход к разработке **Circle** — каталога христианских командных игр на **Next.js 16.5.3** (single-app репозиторий). Документация — runtime-инструкция для агентов: контракты и спецификации важнее импровизации.
 
 Порядок создания и критерии документов — [`documentation_registry.md`](./documentation_registry.md).
 
@@ -19,8 +19,8 @@
 
 | Слой | Технология |
 |------|------------|
-| Framework | Next.js 16.4.5 App Router, Vercel |
-| DB | Neon PostgreSQL 17 + Prisma 6.x |
+| Framework | Next.js 16.5.3 App Router, Vercel |
+| DB | Neon PostgreSQL 17 + Prisma 7.10 |
 | Auth | Auth.js v5, Credentials, JWT, роль `admin` |
 | UI | shadcn/ui + Tailwind CSS v4, Zustand, Framer Motion |
 | AI | Google Gemini / OpenRouter (генерация вопросов) |
@@ -37,13 +37,13 @@
 
 | Шаг | Действие |
 |-----|----------|
-| КОНТЕКСТ | `AGENTS.md`, `.cursor/rules/project-context.mdc` (после R01-CU4), [`project_quality_profile.md`](./project_quality_profile.md) |
+| КОНТЕКСТ | `AGENTS.md`, применимые вложенные инструкции, [`project_quality_profile.md`](./project_quality_profile.md) |
 | TIER/DoR | [`ai_agent_model_routing.md`](./ai_agent_model_routing.md) |
 | ФАЗА | `docs/implementation/phases/R{NN}_phase_description.md` |
 | КОНТРАКТ / SPEC | `docs/implementation/contracts/`, `docs/implementation/specs/` |
 | ЗАДАЧИ (CU) | `docs/implementation/phases/R{NN}_tasks.md` по [`phase_tasks.template.md`](./phase_tasks.template.md) |
 | [SPEC-GAP] | DoR не пройден → `architect` правит документы до кода |
-| РЕАЛИЗАЦИЯ | Прогон фазы — драйвер [`phase_driver_contract.md`](../implementation/contracts/phase_driver_contract.md); каждый CU — свежий `implementer` |
+| РЕАЛИЗАЦИЯ | При явном запуске фазы — драйвер [`phase_driver_contract.md`](../implementation/contracts/phase_driver_contract.md); каждый CU — свежий `implementer` |
 | ВЕРИФИКАЦИЯ | CU DoD / phase DoD; UI-задачи — строка `UI:` и ручная проверка (после R03) |
 | REVIEW | Runtime CU → `reviewer`; docs-only → `diff-only` |
 | COMMIT | `cu-commit.mjs` на границе CU |
@@ -60,7 +60,7 @@
 
 ## 3. Иерархия источников истины
 
-Канон — `.cursor/rules/project-context.mdc` (после R01-CU4): Cursor Rules → AGENTS.md → ADR → Contracts → PRD → Guidelines → Specs.
+Канон — `AGENTS.md`: инструкции агентов → ADR → Contracts → PRD → Guidelines → Specs. Cursor Rules служат дополнительным справочником.
 
 ## 4. Типология документов
 

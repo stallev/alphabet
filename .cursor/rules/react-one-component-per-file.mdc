@@ -3,7 +3,7 @@ description: Один React-компонент на файл; типографи
 alwaysApply: true
 ---
 
-# Один компонент на TSX-файл (`apps/web`)
+# Один компонент на TSX-файл (`Circle`)
 
 ## Контракт
 

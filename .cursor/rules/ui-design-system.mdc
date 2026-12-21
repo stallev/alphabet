@@ -58,17 +58,17 @@ shadcn on **Base UI**: Card, Button, Tabs, Dialog, Sheet, Table, Form/Field/Labe
 
 ## Design Lab catalog (product UI — MUST)
 
-Product screens **MUST** compose UI from the **canonical shared catalog** visualized on the dev-only **Design Lab** at `/design-system` (`app/(dev)/design-system/`). Spec: [`design_tokens_contract.md`](docs/implementation/contracts/design_tokens_contract.md).
+Product screens **MUST** compose UI from the **canonical shared catalog** visualized on the dev-only **Design Lab** at `/dev/game-kit` (`app/dev/game-kit/`). Spec: [`design_tokens_contract.md`](docs/implementation/contracts/design_tokens_contract.md).
 
 | Layer | Catalog path | Import alias | Examples |
 |-------|--------------|--------------|----------|
-| Typography atoms | `components/atoms/` | `@/components/atoms` | `Heading`, `SectionTitle`, `ContentText`, `AlertText` |
-| Tokenized primitives | `components/ui/` | `@/components/ui/*` | `Button`, `CustomLink`, `Card`, `Container`, project card primitive (EdenGames: `EdenGamesCard`), shadcn primitives |
+| Typography atoms | Типографика | семантические классы | см. контракт дизайн-токенов |
+| Tokenized primitives | `shared/ui/` | `@/shared/ui/*` | `Button`, `Card`, `Dialog`, `Input` |
 | Design tokens | `app/globals.css` | semantic Tailwind classes | `bg-primary`, `text-muted-foreground`, elevation/radius vars |
 | L3 composed patterns | Design Lab L3 sections + [`design_tokens_contract.md`](docs/implementation/contracts/design_tokens_contract.md) | reuse recipes from catalog | KPI card, empty state, section header |
 
-**MUST NOT:** import showcase wrappers from `@/components/design-lab/**` in product routes; duplicate primitive markup already on Design Lab — extend CVA/atom variant and add a Lab section first.
+Не импортируйте обёртки демонстрационных страниц в продуктовые маршруты. Перед добавлением примитива проверьте `shared/ui/` и каталог game kit.
 
-**Workflow:** open `/design-system` locally → pick catalog import → verify variant on 390px and `md`.
+**Workflow:** open `/dev/game-kit` locally → pick catalog import → verify variant on 390px and `md`.
 
 Reference: EdenGames (docs/examples/ai_first_tmp) `ui-calm-editorial-shadcn.mdc` — Warm Forest adaptation.

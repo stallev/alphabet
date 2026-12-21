@@ -5,7 +5,7 @@ globs:
 alwaysApply: false
 ---
 
-# Logic ↔ presentation separation (`apps/web`)
+# Logic ↔ presentation separation (`Circle`)
 
 **Methodology:** [`docs/meta/ai_first_methodology.md`](docs/meta/ai_first_methodology.md)  
 **Guides:** [ai_component_guidelines.md](docs/guidelines/react/ai_component_guidelines.md), [ai_nextjs_db_data_handle.md](docs/guidelines/nextjs/ai_nextjs_db_data_handle.md)  
@@ -19,24 +19,24 @@ alwaysApply: false
 
 | Слой | Расположение | Ответственность |
 |------|--------------|-----------------|
-| **Data / composition** | `src/data/**`, `src/server/**/composition.ts` | Prisma, policy, domain use-cases (`import "server-only"`) |
+| **Data / composition** | `server/**`, `games/<slug>/server/**` | Prisma, policy, domain use-cases (`import "server-only"`) |
 | **Server UI shell** | RSC: `page.tsx`, `*.server.tsx` | Auth guard, fetch, передать serializable props |
 | **Client interactivity** | `*.client.tsx` | `useActionState`, `useTransition`, events, toast |
 | **Presentational** | `*-skeleton.tsx`, cards, badges, atoms | Props in → JSX out; **без** fetch и **без** `useActionState` |
-| **Actions** | `src/actions/**` | Thin adapter: validate → policy → domain → revalidate |
+| **Actions** | `games/<slug>/server/actions/**` | Thin adapter: validate → policy → domain → revalidate |
 
 ## Запрещено
 
 - Один компонент одновременно **fetch'ит данные** и содержит **`useActionState` / mutation hooks**.
-- Дублировать UI-блоки на двух routes — **извлечь shared component** в `components/`.
+- Дублировать UI-блоки на двух routes — **извлечь shared component** в `shared/ui/` или каталог игры.
 
 ## Shared components (обязательно максимизировать)
 
-1. **Перед новым UI** — открыть **Design Lab** `/design-system` и проверить каталог: `components/atoms/`, `components/ui/`, затем `components/{domain}/`.
+1. **Перед новым UI** — открыть **Design Lab** `/dev/game-kit` и проверить каталог: `shared/ui/`, `shared/game-kit/`, затем каталог игры.
 2. **Повтор на 2+ экранах** — вынести в shared; named export; один компонент — один файл.
 3. **Иерархия:** `ui/` primitives → `atoms/` typography → feature molecules → route composition. Каталог и import paths — **ui-design-system** §Design Lab catalog.
 4. **Route files thin** — `page.tsx` только compose + metadata; логика не раздувает page.
-5. **MUST NOT** импортировать `@/components/design-lab/**` в product routes — только showcase; новый primitive → сначала в каталог + секция Design Lab.
+5. **MUST NOT** импортировать showcase-only модули в product routes — только showcase; новый primitive → сначала в каталог + секция Design Lab.
 
 ## SOLID (практично для UI)
 

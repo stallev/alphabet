@@ -5,6 +5,8 @@ alwaysApply: true
 
 # Agent commit pipeline
 
+Основные инструкции — `AGENTS.md`. В обычной задаче коммит выполняется по запросу пользователя. Автокоммит относится к завершённому CU при явном запуске фазы.
+
 **Review spec:** [`agent-code-review-subagent.mdc`](agent-code-review-subagent.mdc)  
 **Methodology:** [`docs/meta/ai_first_methodology.md`](docs/meta/ai_first_methodology.md) §2.2 ВЕРИФИКАЦИЯ
 

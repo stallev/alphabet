@@ -1,7 +1,7 @@
 ﻿---
 alwaysApply: true
 ---
-# Naming conventions (`apps/web`)
+# Naming conventions (`Circle`)
 
 **Guides:** [ai_react_utilities_guidelines.md](docs/guidelines/react/ai_react_utilities_guidelines.md), [ai_react_hooks_guidelines.md](docs/guidelines/react/ai_react_hooks_guidelines.md)  
 **React canon:** [Rules of Hooks](https://react.dev/reference/rules) — verified via Context7 `/reactjs/react.dev`
@@ -42,7 +42,7 @@ alwaysApply: true
 
 - Roles/statuses — **`@/shared/domain`** constants (`USER_ROLE`, `BOOKING_STATUSES`, …), не inline `"trainer"` / `"pending"`.
 - Mutation error codes — **`AUTH_MUTATION_ERROR_CODES`**, **`MUTATION_ERROR_CODES`** из `@/shared/domain`; см. **domain-literals-and-codes**.
-- User-visible strings — **`@/lib/messages`**.
+- User-visible strings — **`shared/i18n/dictionaries/{ru,en}.ts`**.
 
 ## Антипаттерны
 

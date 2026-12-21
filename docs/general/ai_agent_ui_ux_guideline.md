@@ -82,8 +82,8 @@ UI-специфичные уточнения к канону:
 - A11y: keyboard, скринридеры, touch targets.
 
 ### Шаг 4 — Catalog First: Design Lab
-- Открыть `/design-system` → найти Sheet/Dialog/Field recipe.
-- Использовать canonical shared catalog: `@/components/atoms/`, `@/components/ui/`.
+- Открыть `/dev/game-kit` → найти Sheet/Dialog/Field recipe.
+- Использовать canonical shared catalog: `@/shared/ui/`, `@/shared/game-kit/`.
 - **MUST NOT:** дублировать примитив из Design Lab — расширить CVA/atom variant и добавить Lab-секцию.
 
 ### Шаг 5 — Prototype Anchor
@@ -123,7 +123,7 @@ UI-специфичные уточнения к канону:
 
 Одинаковые паттерны на родственных экранах одной роли:
 - Placement primary CTA одинаков
-- Labels берутся из `@/lib/messages`, не ad hoc copy
+- Labels берутся из `@/shared/i18n`, не ad hoc copy
 - Overlay type (Sheet vs Dialog) не меняется от экрана к экрану без причины
 
 **Anti-pattern:** на `/services` — Dialog + Cancel/Save; на `/schedule` — Sheet с одной кнопкой.
@@ -288,7 +288,7 @@ NEVER: modal opening another modal
 | FO-2 | `Field` + `FieldLabel` + `FieldError` — не голый `Label` + `<p>` |
 | FO-3 | Field error → `aria-invalid="true"` + `border-destructive` |
 | FO-4 | Footer: `Cancel` (`variant="outline"`) + primary submit; на mobile — `flex gap-2` |
-| FO-5 | Pending submit: `disabled` + `aria-busy` + gerund label из `@/lib/messages` |
+| FO-5 | Pending submit: `disabled` + `aria-busy` + gerund label из `@/shared/i18n` |
 
 ### Желательные правила (SHOULD)
 
@@ -305,7 +305,7 @@ NEVER: modal opening another modal
 | TM-MUST-1 | Display format **24-hour** (`HH:mm`) — consistent with interval chips и booking UI |
 | TM-MUST-2 | **Anti-pattern:** native `type="time"` без locale control → 12h AM/PM на en-US системах при 24h chips |
 | TM-SHOULD-1 | Prefer catalog control (`TimeSlotButton` pattern) или masked input / Select columns — verify Context7 |
-| TM-SHOULD-2 | Validate `end > start` inline before close; message из `@/lib/messages` |
+| TM-SHOULD-2 | Validate `end > start` inline before close; message из `@/shared/i18n` |
 
 ### Pending State Pattern
 
@@ -550,7 +550,7 @@ className="md:rounded-3xl md:p-6"
 ### Code Quality
 - [ ] Один icon family (`lucide-react`)
 - [ ] Нет emoji как иконки
-- [ ] Labels из `@/lib/messages`, не ad hoc strings
+- [ ] Labels из `@/shared/i18n`, не ad hoc strings
 - [ ] Нет hardcode hex цветов — только токены
 - [ ] `npm run lint` + typecheck чисто
 
@@ -564,7 +564,7 @@ className="md:rounded-3xl md:p-6"
 | `dangerouslySetInnerHTML` без DOMPurify | DOMPurify или React escaping |
 | `outline: none` без замены | `focus-visible:ring-2 focus-visible:ring-ring` |
 | Emoji как иконки | `lucide-react` |
-| Ad hoc copy strings | `@/lib/messages` |
+| Ad hoc copy strings | `@/shared/i18n` |
 | Hardcode цвета (`#FF5500`) | CSS tokens (`text-primary`, `bg-destructive`) |
 | Bottom sheet на desktop | Dialog centered |
 | Nested modals | Переработать UX flow |

@@ -1,9 +1,11 @@
 # Cursor Rules — манифест
 
-Единственный индекс правил `.cursor/rules/*.mdc`. Иерархия источников истины — только в **project-context.mdc**.
+Индекс дополнительных правил `.cursor/rules/*.mdc`. Иерархия источников истины — только в **project-context.mdc**.
 
 **Методология:** [`docs/meta/ai_first_methodology.md`](../../docs/meta/ai_first_methodology.md)  
 **Skill:** [`.cursor/skills/app-conventions/SKILL.md`](../skills/app-conventions/SKILL.md)
+
+Основная точка входа и порядок приоритета — [`AGENTS.md`](../../AGENTS.md).
 
 ## Tier 0 — alwaysApply
 
@@ -22,7 +24,7 @@
 
 | Rule | Режим | Назначение |
 |------|-------|------------|
-| `nextjs-vercel-app-router.mdc` | globs | Next 16.4.5, `proxy.ts`, async APIs |
+| `nextjs-vercel-app-router.mdc` | globs | Next 16.5.3, `proxy.ts`, async APIs |
 | `auth-security.mdc` | globs | Auth.js v5 split config, роли, защита мутаций |
 | `data-server-actions-and-api.mdc` | globs | DAL, Prisma/Neon, Server Actions vs API |
 | `security-xss-csrf.mdc` | globs | XSS, CSRF, CSP |

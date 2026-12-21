@@ -1,6 +1,6 @@
-# Next.js Data Access: Server Actions vs Route Handlers (EdenGames)
+# Next.js Data Access: Server Actions vs Route Handlers (Circle)
 
-**Version:** 1.2 · **Stack:** Next.js **16.4.5** App Router, React 19, Prisma v7, Neon, Vercel  
+**Version:** 1.2 · **Stack:** Next.js **16.5.3** App Router, React 19, Prisma v7, Neon, Vercel\
 **Methodology:** [`docs/meta/ai_first_methodology.md`](../../meta/ai_first_methodology.md)  
 **Runtime:** [ADR-005](../../architecture/ADR-005-nextjs-vercel-runtime.md)  
 **Reference:** EdenGames snapshot ``ai_nextjs_db_data_handle.md``  
@@ -31,12 +31,12 @@ AI agents **MUST** follow this when implementing data access or mutations.
 
 ## 3. DAL pattern
 
-- Mutations → `app/src/data/**` + `import "server-only"`
+- Mutations → `server/** или games/<slug>/server/**` + `import "server-only"`
 - Actions → thin wrappers + `revalidatePath` / `revalidateTag` / **`updateTag`** (read-your-own-writes in Server Actions, Next.js 16)
 
 ---
 
-## 4. Async Request APIs (Next.js 16.4.5)
+## 4. Async Request APIs (Next.js 16.5.3)
 
 ```ts
 const cookieStore = await cookies();
@@ -80,21 +80,21 @@ On **iOS Safari**, Server Action submits can fail with **`TypeError: Load failed
 ### DAL contract (both classes)
 
 ```
-app/src/data/**/mutation.ts     ← server-only: auth, policy, domain, Prisma
-app/src/actions/**              ← thin: FormData → DAL → cache / redirect
-app/src/app/api/**/route.ts     ← thin: JSON → DAL → NextResponse.json(result)
+games/<slug>/server/*.server.ts     ← server-only: auth, policy, domain, Prisma
+games/<slug>/server/actions/**              ← thin: FormData → DAL → cache / redirect
+app/api/**/route.ts     ← thin: JSON → DAL → NextResponse.json(result)
 ```
 
 - Return **`MutationResult<T>`** from `shared/domain` — no parallel error shapes.
-- Shared Zod in `lib/validation/` or `shared/domain`.
+- Shared Zod in `games/<slug>/validators/ или shared/domain` or `shared/domain`.
 - **Never** duplicate business logic between Action and Route Handler.
 
 ### Utilities (add with first Class B flow)
 
 | Module | Path |
 |--------|------|
-| iOS Safari detect | `app/src/lib/ui/is-ios-safari.ts` |
-| Retry on Load failed | `app/src/lib/ui/resilient-post-fetch.ts` |
+| iOS Safari detect | `не реализовано в Circle` |
+| Retry on Load failed | `не реализовано в Circle` |
 
 ### Observability
 

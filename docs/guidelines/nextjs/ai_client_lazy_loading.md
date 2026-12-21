@@ -1,9 +1,9 @@
-# Client lazy loading (`next/dynamic`) — EdenGames
+# Client lazy loading (`next/dynamic`) — Circle
 
 ## Document Version: 1.0 (EdenGames)
 **Created:** 28 May 2026  
-**Project:** EdenGames — `app`  
-**Stack:** Next.js **16.4.5** App Router, React 19, **Vercel**
+**Project:** Circle — `app`
+**Stack:** Next.js **16.5.3** App Router, React 19, **Vercel**
 
 > **Scope:** lazy loading of **Client Components** and heavy **client-only** dependencies. Complements server-side streaming in [`ai_loading_patterns.md`](./ai_loading_patterns.md) and RSC boundaries in [`ai_component_guidelines.md`](../react/ai_component_guidelines.md).
 
@@ -72,25 +72,7 @@ CalendarPanelLazy.client.tsx   → dynamic(import heavy module), re-export props
 calendar.tsx                   → normal 'use client' implementation (react-day-picker)
 ```
 
-```tsx
-"use client";
-
-import dynamic from "next/dynamic";
-
-import { Skeleton } from "@/components/ui/skeleton";
-
-const CalendarPanel = dynamic(
-  () =>
-    import("@/components/ui/calendar-panel.client").then((m) => m.CalendarPanel),
-  {
-    loading: () => <Skeleton className="h-[280px] w-[280px] rounded-md" aria-hidden />,
-  },
-);
-
-export function CalendarPanelLazy(props: CalendarPanelProps) {
-  return <CalendarPanel {...props} />;
-}
-```
+Пример для Circle: используйте существующие компоненты из `shared/ui/`, словари `shared/i18n/` и локальные границы Suspense или error.tsx.
 
 ### 4.2. Lazy panel on interaction (reference: date picker)
 
@@ -201,7 +183,7 @@ Apply when adding or materially changing:
 2. **Do not** statically import heavy libs in **shared** client modules used by unrelated routes — split + `dynamic` or interaction-gated import.
 3. **`dynamic` placement:** as **low** in the tree as possible (page / form / field), not root layout — unless the widget is truly global (exception: global `Toaster` / `sonner` is lightweight).
 4. **`ssr: false`:** document in code comment **why** (browser API, library SSR break, intentional client-only).
-5. **`loading`:** provide a sized placeholder for `dynamic`; use `aria-hidden` when decorative during chunk load; match  skeletons (`@/components/ui/skeleton`).
+5. **`loading`:** provide a sized placeholder for `dynamic`; use `aria-hidden` when decorative during chunk load; match  skeletons (`shared/ui/ (при наличии подходящего компонента)`).
 6. **One primary component per file** ([`react-one-component-per-file.mdc`](../../../.cursor/rules/react-one-component-per-file.mdc)); lazy **wrapper** may be a thin second file named `*-lazy.client.tsx` or colocated `dynamic` in the parent client file.
 7. **Design Lab catalog:** new heavy primitive → implement lazy pattern in catalog section **before** product routes import it ([`design_system_lab_spec.md`](../../implementation/contracts/design_tokens_contract.md)).
 
@@ -213,7 +195,7 @@ Apply when adding or materially changing:
 - [ ] Skeleton / `loading` matches final control dimensions (CLS < 0.1).
 - [ ] Server route still follows **ai_loading_patterns** checklist (§16) if the page fetches data.
 - [ ] lucide-react — per-icon import; no namespace import
-- [ ] User-visible strings from `@/lib/messages` — not in lazy wrapper only.
+- [ ] User-visible strings from `shared/i18n` — not in lazy wrapper only.
 
 ---
 
@@ -266,4 +248,4 @@ Prioritized by impact. Re-run after major UI deps or new shared client primitive
 
 ---
 
-**Next.js Version:** 16.4.5 · **Hosting:** Vercel · **Reference adapted from:** EdenGames reference BSFY `ai_client_lazy_loading.md`
+**Next.js Version:** 16.5.3 · **Hosting:** Vercel · **Reference adapted from:** EdenGames reference BSFY `ai_client_lazy_loading.md`

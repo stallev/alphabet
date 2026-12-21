@@ -1,5 +1,5 @@
 ---
-description: useReducer / useContext / Zustand / Redux Toolkit — when to use which, selectors, SSR safety — apps/web
+description: useReducer / useContext / Zustand / Redux Toolkit — when to use which, selectors, SSR safety — Circle
 globs:
   - **/*.tsx
   - **/*.ts
@@ -7,7 +7,7 @@ globs:
 alwaysApply: false
 ---
 
-# React state management (`apps/web`)
+# React state management (`Circle`)
 
 **Guide:** [ai_react_state_management_guidelines.md](docs/guidelines/react/ai_react_state_management_guidelines.md)
 **Related:** **react-ui-components** §Hooks discipline, §State management

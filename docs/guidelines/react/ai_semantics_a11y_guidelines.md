@@ -54,7 +54,7 @@ EdenGames serves clients, trainers, and admins on mobile and desktop. Semantic s
 
 - Use shadcn `Table` with semantic `<table>` or ensure admin responsive patterns expose row/column headers.
 - Sortable columns: indicate state (`aria-sort` where applicable).
-- Row actions: accessible name on icon buttons (`aria-label` from `@/lib/messages`).
+- Row actions: accessible name on icon buttons (`aria-label` from `@/shared/i18n`).
 
 ---
 
