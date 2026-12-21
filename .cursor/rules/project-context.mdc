@@ -16,10 +16,10 @@ alwaysApply: true
 
 ## Stack (не менять без ADR)
 
-- **Next.js 16.4.5** App Router · **TypeScript** · **Node.js** LTS (`engines` в `package.json`)
+- **Next.js 16.5.3** App Router · **TypeScript** · **Node.js** LTS (`engines` в `package.json`)
 - **Neon PostgreSQL 17** + **Prisma 7** (`DATABASE_URL`, `DIRECT_URL`)
 - **Auth.js v5** — Credentials, JWT, split `auth.config.ts` (Edge) + `auth.ts` (server-only)
-- **Tailwind CSS v4** · **Zustand 5** (клиентский игровой стейт) · **Framer Motion 12** · **shadcn/ui** (admin) · **Zod**
+- **Tailwind CSS v4** · **Zustand 5** (клиентский игровой стейт) · **Framer Motion 15** · **shadcn/ui** (admin) · **Zod 4**
 - **Hosting:** Vercel · **Request gate:** `proxy.ts` (JWT role), без Prisma в auth config
 
 Runtime: [`docs/architecture/ADR-001-migration-to-nextjs.md`](docs/architecture/ADR-001-migration-to-nextjs.md); структура репо — ADR-003 (создаётся в R01-CU7).

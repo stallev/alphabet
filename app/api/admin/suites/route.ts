@@ -4,6 +4,9 @@ import { getAllSuites } from '@/games/alphabet/server/suites/get-suites.server';
 import { importSuiteFromJson } from '@/games/alphabet/server/suites/import-suite.server';
 import { suiteImportSchema } from '@/games/alphabet/validators/suite-import';
 import { revalidateTag } from 'next/cache';
+import { readJsonBody } from '@/server/http/read-json-body';
+
+const MAX_SUITE_BODY_BYTES = 5 * 1024 * 1024;
 
 async function requireAdmin() {
   const session = await auth();
@@ -27,14 +30,15 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+  const body = await readJsonBody(request, MAX_SUITE_BODY_BYTES);
+  if (!body.ok) {
+    return NextResponse.json(
+      { error: body.status === 413 ? 'Request body too large' : 'Invalid JSON body' },
+      { status: body.status },
+    );
   }
 
-  const parsed = suiteImportSchema.safeParse(body);
+  const parsed = suiteImportSchema.safeParse(body.value);
   if (!parsed.success) {
     return NextResponse.json(
       { error: 'Validation failed', details: parsed.error.flatten() },

@@ -1,7 +1,7 @@
 # Next.js Loading & Page Performance — Circle
 
 **Version:** 2.0 · **Project:** Circle `app`
-**Stack:** Next.js **16.4.5** App Router, React 19, Vercel, Neon PostgreSQL 17 + Prisma v7  
+**Stack:** Next.js **16.5.3** App Router, React 19, Vercel, Neon PostgreSQL 17 + Prisma v7\
 **Methodology:** [`docs/meta/ai_first_methodology.md`](../../meta/ai_first_methodology.md)  
 **Runtime:** [ADR-005](../../architecture/ADR-005-nextjs-vercel-runtime.md)  
 **Cursor rule:** **app-router-streaming-loading**
@@ -454,7 +454,7 @@ Verify against Context7 `/vercel/next.js` (prefer version-matched docs under `no
 | **Cross-request cache** | `'use cache'` + `cacheTag()` + `cacheLife()` | Between requests / deploy-aware | Public catalog, trainer profile static slice |
 | **Fresh per request** | No cross-request cache | Always live | Bookings, slot availability, auth-gated mutable data |
 
-### 8.1 Instant Navigations (Next.js 16.4.5) — optional
+### 8.1 Instant Navigations (Next.js 16.5.3) — optional
 
 **Канон проекта ([ADR-005](../../architecture/ADR-005-nextjs-vercel-runtime.md)):** для lean-профиля **Instant Navigations** и обязательные **`cacheComponents` / `partialPrefetching`** **не приняты**. Базовая нагрузка UX — **Suspense**, **`loading.tsx`**, React **`cache()`** для дедупа в одном запросе; кросс-запросное кэширование — **`'use cache'`** там, где это оправдано отдельной задачей.
 
@@ -887,7 +887,7 @@ State briefly in PR/task which exception applies:
 | [Next.js: Cache Components](https://nextjs.org/docs/app/getting-started/cache-components) | `cacheComponents`, PPR, static + cached + dynamic mix |
 | [Next.js: Instant Navigations](https://nextjs.org/blog/next-16-3-instant-navigations) | Опционально §8.1 — после отдельного ADR; не MVP по ADR-005 |
 | [Next.js: `instant` route segment config](https://nextjs.org/docs/app/api-reference/file-conventions/route-segment-config/instant) | Per-segment `instant` — при включённых Cache Components / Partial Prefetching |
-| [ADR-005](../../architecture/ADR-005-nextjs-vercel-runtime.md) | Pin 16.4.5; lean — без обязательных Instant Navigations |
+| [ADR-005](../../architecture/ADR-005-nextjs-vercel-runtime.md) | Pin 16.5.3; lean — без обязательных Instant Navigations |
 | EdenGames ``ai_loading_patterns.md`` | Snapshot; former `ai_page_performance_streaming.md` merged into §4–§18 |
 | [`adr_010_nextjs_app_architecture_skill.md`](../../architecture/ADR-005-nextjs-vercel-runtime.md) | External RSC skill — adopt/reject mapping |
 
@@ -895,4 +895,4 @@ State briefly in PR/task which exception applies:
 
 **Version:** 2.6  
 **Last updated:** August 2026  
-**Next.js:** 16.4.5 (pinned) · Instant Navigations — опционально (§8.1, ADR-005) · **Hosting:** Vercel · **Cross-request cache:** `'use cache'` (not `unstable_cache`)
+**Next.js:** 16.5.3 (pinned) · Instant Navigations — опционально (§8.1, ADR-005) · **Hosting:** Vercel · **Cross-request cache:** `'use cache'` (not `unstable_cache`)

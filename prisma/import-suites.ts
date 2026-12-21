@@ -1,6 +1,6 @@
 import { config } from 'dotenv';
-config({ path: '.env.local' });
-config();
+config({ path: '.env.local', quiet: true });
+config({ quiet: true });
 
 import { PrismaClient } from '../generated/client';
 import { PrismaNeon } from '@prisma/adapter-neon';
@@ -17,7 +17,7 @@ async function upsertSuiteFromFile(filePath: string, adminId: string): Promise<v
   const parsed = suiteImportSchema.safeParse(json);
 
   if (!parsed.success) {
-    const first = parsed.error.errors[0];
+    const first = parsed.error.issues[0];
     throw new Error(
       `${filePath}: ${first ? `${first.path.join('.')}: ${first.message}` : 'Invalid JSON'}`
     );
