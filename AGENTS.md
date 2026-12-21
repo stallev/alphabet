@@ -55,6 +55,9 @@ Next.js 16 App Router, React 19, TypeScript, Prisma 7, Neon PostgreSQL, Auth.js 
 
 ## Навигация
 
+- Карта документации — [docs/README.md](docs/README.md). Общие решения и контракты храните в разделах портала, обзор игры — в `docs/games/<slug>.md`, подробные материалы — в `docs/games/<slug>/`.
+- Перед изменением механики игры прочитайте её обзор и `user-flows.md`, если они есть. Обновляйте затронутые сценарии вместе с поведением. При добавлении раздела или игры обновите карту. Для прототипов явно указывайте статус и границы реализации.
+
 - Методология и профиль — `docs/meta/ai_first_methodology.md`, `docs/meta/project_quality_profile.md`.
 - Архитектура и импорт — `docs/implementation/contracts/repo_structure_contract.md`.
 - Игры — `docs/adding-a-game.md`, контракты manifest, routing и game kit.
