@@ -5,7 +5,7 @@ export const en: Dictionary = {
     name: 'Circle',
     tagline: 'Team games for youth ministries',
     description:
-      'Interactive Christian team games in the browser: quizzes, memory, and party modes.',
+      'Interactive Christian team games in the browser.',
   },
   nav: {
     home: 'Home',

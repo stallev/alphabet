@@ -1,4 +1,4 @@
-# Architecture Decision Process — EdenGames
+# Architecture Decision Process — Circle
 
 **Тип:** Guideline  
 **Статус:** Canonical  

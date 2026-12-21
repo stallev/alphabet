@@ -1,4 +1,4 @@
-# JavaScript/TypeScript fundamentals — EdenGames
+# JavaScript/TypeScript fundamentals — Circle
 
 **Stack:** Node.js (Next.js **16.4.5** runtime), TypeScript strict mode, npm workspaces single-app  
 **Related:** [ai_typescript_single-app_guidelines.md](./ai_typescript_single-app_guidelines.md) (package boundaries, mutation ADT — this doc does not repeat those)

@@ -1,9 +1,11 @@
 # Cursor Rules — манифест
 
-Единственный индекс правил `.cursor/rules/*.mdc`. Иерархия источников истины — только в **project-context.mdc**.
+Индекс дополнительных правил `.cursor/rules/*.mdc`. Иерархия источников истины — только в **project-context.mdc**.
 
 **Методология:** [`docs/meta/ai_first_methodology.md`](../../docs/meta/ai_first_methodology.md)  
 **Skill:** [`.cursor/skills/app-conventions/SKILL.md`](../skills/app-conventions/SKILL.md)
+
+Основная точка входа и порядок приоритета — [`AGENTS.md`](../../AGENTS.md).
 
 ## Tier 0 — alwaysApply
 

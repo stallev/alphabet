@@ -73,6 +73,6 @@ From design system — **mobile-first** (base = mobile, `md:`/`lg:` = desktop):
 
 ## User-visible copy
 
-All strings from **`@/lib/messages`** — not hardcoded in typography components except dev placeholders.
+All strings from **`@/shared/i18n`** — not hardcoded in typography components except dev placeholders.
 
 **Reference:** EdenGames snapshot ``typography_text_guidelines.md`` — Calm Editorial → design tokens (R03)

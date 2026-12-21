@@ -1,6 +1,6 @@
 # Vercel runtime compatibility for Next.js 16.4.5
 
-**Project:** EdenGames — `app`  
+**Project:** Circle — `app`
 **Technologies:** Next.js **16.4.5**, React 19, TypeScript, **Vercel**, Neon PostgreSQL  
 **Canonical policy:** [ADR-005](../../architecture/ADR-005-nextjs-vercel-runtime.md), [ADR-001](../../architecture/ADR-001-migration-to-nextjs.md)
 

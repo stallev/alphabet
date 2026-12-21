@@ -1,4 +1,4 @@
-# Authentication — EdenGames
+# Authentication — Circle
 
 **Стек:** Next.js **16.4.5** · Auth.js v5 · Prisma · Neon · Credentials + JWT  
 **Методология:** [`ai_first_methodology.md`](../../meta/ai_first_methodology.md)  

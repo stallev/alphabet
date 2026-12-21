@@ -24,13 +24,13 @@ Project HOW для **commit / standalone review pipeline** (`agent-code-review-s
 
 | Изменение | Ожидаемая форма |
 |-----------|-----------------|
-| Мутация (Server Action) | валидация на границе; сессия/роль через policy; ревалидация; `MutationResult` + коды из `shared/domain` (`domain-literals-and-codes`); тексты из `@/lib/messages`; toast + pending UI (`ui-toast-mutations`, `ui-mutation-pending`) |
+| Мутация (Server Action) | валидация на границе; сессия/роль через policy; ревалидация; `MutationResult` + коды из `shared/domain` (`domain-literals-and-codes`); тексты из `@/shared/i18n`; toast + pending UI (`ui-toast-mutations`, `ui-mutation-pending`) |
 | Route Handler / API | валидация входа; authn/authz на самом handler; корректные status codes; секреты не в ответе и не в логах (`auth-security`, `security-xss-csrf`) |
 | DAL / Prisma | БД только в DAL (`data-server-actions-and-api`); scoping по владельцу; в UI DTO из domain, не Prisma shapes |
 | Миграция / схема | migration + `schema.prisma` + `database_schema_v1.md` согласованы |
-| UI-компонент | один компонент на файл ≤140 строк; Design Lab primitives; тексты из `@/lib/messages`; empty / loading / error / forbidden; a11y (`react-one-component-per-file`, `ui-design-system`, `ui-semantics-a11y`) |
+| UI-компонент | один компонент на файл ≤140 строк; Design Lab primitives; тексты из `@/shared/i18n`; empty / loading / error / forbidden; a11y (`react-one-component-per-file`, `ui-design-system`, `ui-semantics-a11y`) |
 | Поведение, маршруты, права | docs в том же diff (`product-docs-alignment`): `canonical_routes.md`, contracts, ADR |
-| Правка `.cursor/rules/*.mdc` | `npm run rules:sync`; `.claude/rules/` в stage, не руками |
+| Правка `.cursor/rules/*.mdc` | проверить согласованность с `AGENTS.md` и затронутыми инструкциями |
 | Любое | в stage только файлы задачи; существующие helpers переиспользованы (`ai-dry-deduplication`) |
 | Задача с `Paths` | каждый путь H / N / S из задачи реализован так, как описан в связанном `§` spec / contract (признаки — registry §2.3.2a); N — код ошибки + ключ сообщения + UI-состояние; S — отказ на сервере |
 
@@ -54,7 +54,7 @@ Project HOW для **commit / standalone review pipeline** (`agent-code-review-s
 ## 4. Checklist
 
 1. **Логические баги** — неверные условия, off-by-one, diff ≠ проблема из 2a
-2. **Конвенции** — AGENTS.md + `.cursor/rules/*.mdc` (находка **со ссылкой на правило**)
+2. **Конвенции** — `AGENTS.md` и применимые вложенные инструкции (находка **со ссылкой на правило**)
 3. **Next.js 16 / React 19** — лишний `'use client'`; `useEffect` vs derived state; `useOptimistic` / `'use cache'`; barrel imports
 4. **Security** *(sensitive zones)* — секреты; нет валидации API; XSS; cookies без `httpOnly`/`secure`
 

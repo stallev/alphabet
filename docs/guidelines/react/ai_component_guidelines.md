@@ -1,4 +1,4 @@
-# React component guidelines — EdenGames
+# React component guidelines — Circle
 
 **Stack:** Next.js **16.4.5** App Router, React 19, shadcn/ui,  tokens  
 **Methodology:** [`docs/meta/ai_first_methodology.md`](../../meta/ai_first_methodology.md)  
@@ -30,7 +30,7 @@
 
 | Layer | Location | Responsibility |
 |-------|----------|----------------|
-| Data | `src/data/**`, composition | Fetch, policy, domain |
+| Data | `server/**`, `games/<slug>/server/**`, composition | Fetch, policy, domain |
 | RSC shell | `page.tsx`, `*.server.tsx` | Guards + serializable props |
 | Client | `*.client.tsx` | Mutations, events, hooks |
 | Presentational | skeletons, cards, atoms | Props → JSX only |
@@ -41,13 +41,13 @@
 
 ## 2.2 Shared components
 
-- Before new JSX: open **Design Lab** `/design-system` and check the catalog in `components/atoms/`, `components/ui/`.
-- Import product UI from `@/components/atoms` and `@/components/ui/*` only — **not** from `components/design-lab/` (showcase wrappers).
+- Before new JSX: open **Design Lab** `/dev/game-kit` and check the catalog in `shared/ui/`, `shared/game-kit/`.
+- Import product UI from `@/shared/ui/*` and `@/shared/game-kit/*` only — **not** from `app/dev/game-kit/` (showcase wrappers).
 - Reuse on 2+ routes → extract shared component (named export, one file).
 - New repeating primitive → add to catalog + Design Lab section before use in product screens.
 - Routes stay thin — compose features, do not embed large UI trees.
 
-Spec: [`design_system_lab_spec.md`](../../implementation/contracts/design_tokens_contract.md) §Product UI catalog contract.
+Spec: [`design_tokens_contract.md`](../../implementation/contracts/design_tokens_contract.md) §Product UI catalog contract.
 
 ---
 
@@ -95,22 +95,19 @@ When `reactCompiler: true`:
 ## 6. Feature folder layout
 
 ```
-components/
-  ui/           # shadcn + tokenized primitives (Button, EdenGamesCard, CustomLink, …)
-  atoms/        # typography atoms — import via @/components/atoms
-  shell/        # app chrome: TopBar, BottomNav, SideNav — see global_shell_spec
-  design-lab/   # Design Lab showcase only — not for product import
-  catalog/      # discovery molecules (TrainerCard)
-  booking/      # booking-specific
-  trainer/      # trainer dashboard
-  admin/        # moderation tables
+shared/ui/          # общие примитивы
+shared/game-kit/    # игровой каркас
+games/<slug>/components/  # UI конкретной игры
+app/                # композиция маршрутов
 ```
 
-**Full inventory (paths, phases, FAANG UX, Context7, prototype anchors):** [`design_system_lab_spec.md`](../../implementation/contracts/design_tokens_contract.md) § Component catalog placement & Phase 2–3 inventory.
+Каталог игрового каркаса доступен в `/dev/game-kit`. См. [контракт токенов](../../implementation/contracts/design_tokens_contract.md).
 
-**Catalog index:** `/design-system` (dev-only). Cursor rule: **ui-design-system** §Design Lab catalog.
+Данные находятся в `server/` или `games/<slug>/server/`, actions — в серверном слое соответствующей области.
 
-Routes stay thin — data in `src/data/**`, actions in `src/actions/**`.
+## 7. React Compiler
+
+При включённом React Compiler добавляйте ручную мемоизацию при измеренной необходимости.
 
 ---
 

@@ -1,4 +1,4 @@
-# React guidelines — EdenGames
+# React guidelines — Circle
 
 Next.js **16.4.5** App Router · React 19 · TypeScript · Tailwind v4 · shadcn/ui.
 

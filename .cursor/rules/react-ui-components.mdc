@@ -6,7 +6,7 @@ globs:
 alwaysApply: false
 ---
 
-# React / components (`apps/web`)
+# React / components (`Circle`)
 
 **Methodology:** [`docs/meta/ai_first_methodology.md`](docs/meta/ai_first_methodology.md)  
 **Guides:** [ai_component_guidelines.md](docs/guidelines/react/ai_component_guidelines.md), [ai_react_hooks_guidelines.md](docs/guidelines/react/ai_react_hooks_guidelines.md), [ai_react_utilities_guidelines.md](docs/guidelines/react/ai_react_utilities_guidelines.md), [ai_react_state_management_guidelines.md](docs/guidelines/react/ai_react_state_management_guidelines.md)
@@ -25,19 +25,19 @@ alwaysApply: false
 
 - **No inline domain strings** — roles, entity statuses, enum codes.
 - Import from `@/lib/...` or `@/shared/domain`.
-- **User-visible text** → `@/lib/messages` (**ui-messages-and-copy**).
+- **User-visible text** → `shared/i18n/dictionaries/{ru,en}.ts` (**ui-messages-and-copy**).
 
 ## Components
 
 - Explicit **props interfaces**; **no `React.FC`** for new components.
 - Arrow components `const X = (props: Props) => …` (exceptions: `page.tsx`, `layout.tsx`, `'use server'`).
 - Destructure props with defaults in the signature; early `return` per UI state (loading/error/empty/success), not nested ternaries; stable `key={item.id}` (never `index` on reorderable lists, never `Math.random()`) — full rationale: [ai_component_guidelines.md](docs/guidelines/react/ai_component_guidelines.md) §2.3.
-- Primitives in `components/ui/`; typography atoms in `components/atoms/`; features in dedicated folders.
-- **Design Lab catalog:** product UI **MUST** import from paths listed on `/design-system` — `@/components/atoms`, `@/components/ui/*` — not from `@/components/design-lab/**` (showcase-only). See **ui-design-system** §Design Lab catalog.
+- Primitives in `shared/ui/`; typography atoms in `shared/ui/`; features in dedicated folders.
+- **Design Lab catalog:** Используйте `@/shared/ui/*` и `@/shared/game-kit/*`; каталог доступен в `/dev/game-kit`. See **ui-design-system** §Design Lab catalog.
 
 ## Styling
 
-- Tailwind + **`cn()`** from `@/lib/utils`; variants via **cva**.
+- Tailwind + **`cn()`** from `@/shared/lib/cn`; variants via **cva**.
 - Semantic tokens per **ui-design-system** and [`design_tokens_contract.md`](docs/implementation/contracts/design_tokens_contract.md).
 
 ## Equal-height card rows (обязательно)
@@ -50,7 +50,7 @@ alwaysApply: false
 2. **Обёртка** (`Reveal`, `<li>`, link-wrapper): `h-full` / `min-h-full`, если между grid и card есть промежуточный элемент.
 3. **Card:** `flex h-full flex-col`; переменный контент — `flex-1`; footer/CTA/chips — `mt-auto` при необходимости.
 
-**Пример (EdenGames):** `StepCard`, `TestimonialCard`, `FeaturedTrainerCardView`, `FeatureCardGrid`, `EdenGamesCardKpi` — канон проекта задаёт каталог Design Lab.
+Применяйте существующие карточки из `shared/ui/` и `shared/game-kit/`.
 
 **Антипаттерн:** карточки «по контенту» в multi-column grid без `h-full` — ломает визуальный ритм landing и admin queue grids.
 
@@ -59,7 +59,7 @@ alwaysApply: false
 ## Structure
 
 - **One feature component per file:** **react-one-component-per-file** (≤ **140 lines** target)
-- **Maximize shared components** — search Design Lab (`/design-system`) + `components/ui/`, `components/atoms/`, domain folders before inline JSX; extract on 2+ routes (**react-logic-presentation**)
+- **Maximize shared components** — search Design Lab (`/dev/game-kit`) + `shared/ui/`, `shared/game-kit/`, domain folders before inline JSX; extract on 2+ routes (**react-logic-presentation**)
 - Named exports for shared components; avoid deep barrel chains.
 
 ## Forms & mutations
@@ -107,5 +107,5 @@ Reference: EdenGames (docs/examples/ai_first_tmp) `react-ui-components.mdc` — 
 
 - `components/` — `'use client'` при хуках, Zustand, Framer Motion
 - Один экспортируемый компонент на файл; Props — явный interface
-- Admin — shadcn из `@/components/ui` (до R02 — текущий путь)
+- Admin — shadcn из `@/shared/ui`
 - Без Prisma и секретов env в клиенте

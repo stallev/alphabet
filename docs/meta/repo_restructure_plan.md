@@ -253,7 +253,7 @@ scripts/                       # check-doc-links, check-text-encoding, check-exa
 | `.cursor/rules/*.mdc` (6 текущих) | По §A.4.3 |
 
 **Иерархия источников истины** (одна, живёт в `project-context.mdc`; здесь для справки):
-1. Cursor Rules → 2. `AGENTS.md` → 3. ADR → 4. Contracts → 5. PRD → 6. Guidelines → 7. Specs / примеры.
+1. `AGENTS.md` и вложенные инструкции → 2. ADR → 3. Contracts → 4. PRD → 5. Guidelines → 6. Specs / примеры. Cursor Rules — дополнительный справочник.
 
 (Отличие от шаблона: ADR стоят выше Contracts — у проекта их мало, и они фиксируют структуру. Иерархия записывается в `project-context.mdc` в R1 и больше нигде не дублируется.)
 

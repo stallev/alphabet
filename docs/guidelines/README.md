@@ -1,9 +1,9 @@
-# Guidelines — EdenGames
+# Guidelines — Circle
 
 Нормы реализации для Next.js **16.4.5**, single-app и профиля качества **lean**.
 
 **Методология:** [`docs/meta/ai_first_methodology.md`](../meta/ai_first_methodology.md)  
-**Иерархия источников:** только в [`.cursor/rules/project-context.mdc`](../../.cursor/rules/project-context.mdc).
+**Иерархия источников:** [`AGENTS.md`](../../AGENTS.md).
 
 ## Индекс
 
@@ -24,4 +24,4 @@
 
 ## Cursor rules
 
-Полный манифест — [`.cursor/rules/README.md`](../../.cursor/rules/README.md). Guidelines дополняют правила с `globs` и requestable-навыки; при конфликте выигрывают Cursor Rules → `AGENTS.md` → ADR → контракты.
+Полный манифест — [`.cursor/rules/README.md`](../../.cursor/rules/README.md). Правила Cursor служат дополнительным справочником. При конфликте используйте порядок из `AGENTS.md`.

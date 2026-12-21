@@ -1,4 +1,4 @@
-# React state management guidelines — EdenGames
+# React state management guidelines — Circle
 
 **Stack:** React 19, Next.js **16.4.5** App Router  
 **Related:** [ai_react_hooks_guidelines.md](./ai_react_hooks_guidelines.md) §11 Memoization, §14 `useSyncExternalStore`

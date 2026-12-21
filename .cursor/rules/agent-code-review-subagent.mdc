@@ -5,6 +5,8 @@ alwaysApply: false
 
 # Code review
 
+Основные инструкции — `AGENTS.md`. Независимый reviewer применяется при наличии разрешённого средства делегирования. В остальных случаях явно фиксируйте выполненный локальный review и его ограничения.
+
 **Commit orchestration:** [`agent-commit-pipeline.mdc`](agent-commit-pipeline.mdc)  
 **HOW:** [`docs/guidelines/ai_code_review_protocol.md`](docs/guidelines/ai_code_review_protocol.md) — перед уровнем `reviewer`.  
 **Routing:** [`model-routing.mdc`](model-routing.mdc) §3a / §6.

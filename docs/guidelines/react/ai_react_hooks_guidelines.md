@@ -1,4 +1,4 @@
-# React hooks guidelines — EdenGames
+# React hooks guidelines — Circle
 
 **Stack:** React 19, Next.js **16.4.5** App Router  
 **Related:** [ai_form_handling_pattern.md](./ai_form_handling_pattern.md), [ai_optimistic_ui_pattern.md](./ai_optimistic_ui_pattern.md), [ai_react_state_management_guidelines.md](./ai_react_state_management_guidelines.md)
@@ -26,7 +26,7 @@
 
 ## 3. Data fetching
 
-- **Server Components** — async/await Prisma in `src/data/**` or colocated `.server.tsx`
+- **Server Components** — async/await Prisma in `server/** или games/<slug>/server/**` or colocated `.server.tsx`
 - **Client** — avoid fetching protected data; use Server Actions or Route Handlers
 - No `useEffect` for initial page data that RSC can load
 

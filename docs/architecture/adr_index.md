@@ -1,4 +1,4 @@
-# ADR Index — EdenGames
+# ADR Index — Circle
 
 **Тип:** Index  
 **Статус:** Canonical  

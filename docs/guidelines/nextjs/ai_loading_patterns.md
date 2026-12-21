@@ -1,12 +1,12 @@
-# Next.js Loading & Page Performance — EdenGames
+# Next.js Loading & Page Performance — Circle
 
-**Version:** 2.0 · **Project:** EdenGames `app`  
+**Version:** 2.0 · **Project:** Circle `app`
 **Stack:** Next.js **16.4.5** App Router, React 19, Vercel, Neon PostgreSQL 17 + Prisma v7  
 **Methodology:** [`docs/meta/ai_first_methodology.md`](../../meta/ai_first_methodology.md)  
 **Runtime:** [ADR-005](../../architecture/ADR-005-nextjs-vercel-runtime.md)  
 **Cursor rule:** **app-router-streaming-loading**
 
-> **Scope:** `app/src/app/**` — loading UX, streaming shell, and page-level performance. Cross-request data cache: **`'use cache'`** (Next.js 16) — see §8; tag invalidation — [`cache_revalidation_policy.md`](../../architecture/ADR-005-nextjs-vercel-runtime.md) (после W5).
+> **Scope:** `app/**` — loading UX, streaming shell, and page-level performance. В Circle `cacheComponents` выключен. Используйте request-scoped `cache()` по необходимости. Для перехода на `'use cache'` требуется ADR, см. ADR-005.
 
 Verify against Context7 `/vercel/next.js` and [Loading UI and Streaming](https://nextjs.org/docs/app/building-your-application/routing/loading-ui-and-streaming).
 
@@ -29,7 +29,7 @@ Verify against Context7 `/vercel/next.js` and [Loading UI and Streaming](https:/
 11. [Skeletons without CLS](#11-skeletons-without-cls)
 12. [Error handling near data](#12-error-handling-near-data) — incl. [§12.1 region boundaries](#121-region-error-boundaries-catcherror--opt-in)
 13. [Mutation loading vs route loading](#13-mutation-loading-vs-route-loading)
-14. [EdenGames route examples](#14-edengames-route-examples)
+14. [Примеры маршрутов](#14-примеры-маршрутов)
 15. [Metrics and budgets](#15-metrics-and-budgets)
 16. [AI assistant checklist (mandatory)](#16-ai-assistant-checklist-mandatory)
 17. [Anti-patterns](#17-anti-patterns)
@@ -105,7 +105,7 @@ Each `<Suspense>` boundary is an **independent streaming point**. Sibling region
 Place beside `page.tsx`. Next.js wraps the segment in Suspense automatically.
 
 ```
-app/src/app/
+app/
 ├── trainers/
 │   ├── page.tsx
 │   ├── loading.tsx
@@ -210,7 +210,7 @@ export default async function ClientBookingDetailPage({
 }
 ```
 
-Data fetching lives in `booking-detail-content.server.tsx` via DAL `app/src/data/**` with `import 'server-only'`.
+Data fetching lives in `booking-detail-content.server.tsx` via DAL `server/** или games/<slug>/server/**` with `import 'server-only'`.
 
 ### 4.1 Opt-in: synchronous page + `params.then()` (Cache Components)
 
@@ -379,7 +379,7 @@ export const getRequestCachedAuth = cache(async () => {
 })
 ```
 
-Colocate cached auth helpers in `app/src/lib/auth/` (e.g. `request-cache.ts`) when implementing product routes — extend existing modules, do not duplicate.
+Colocate cached auth helpers in `server/auth/` (e.g. `request-cache.ts`) when implementing product routes — extend existing modules, do not duplicate.
 
 ### Future (not MVP): non-blocking session promise
 
@@ -425,7 +425,7 @@ async function ParentContent({ userId }) {
 // ✅ Prefer parallel start or independent Suspense if trainerId is known from params/session
 ```
 
-Use `shared/domain` / `getPrisma()` from DAL — **never** ad-hoc `@/lib/db`. Queries live in `app/src/data/**`.
+Use `shared/domain` / `prisma` из `@/server/db/client` from DAL — **never** ad-hoc `@/server/db/client`. Queries live in `server/** или games/<slug>/server/**`.
 
 ---
 
@@ -498,11 +498,11 @@ export const cachedLoadTrainerServices = cache(async (trainerProfileId: string) 
 })
 ```
 
-Colocate role- or domain-specific cached loaders in `app/src/lib/**` or `src/data/**` — one module per concern, no scatter.
+Colocate role- or domain-specific cached loaders in `shared/lib/**` or `server/** или games/<slug>/server/**` — one module per concern, no scatter.
 
 ### `'use cache'` — cross-request cache (Next.js 16)
 
-Colocate cached read functions in `src/data/**` with `import 'server-only'`. Tag names **must** match [`cache_revalidation_policy.md`](../../architecture/ADR-005-nextjs-vercel-runtime.md).
+Colocate cached read functions in `server/** или games/<slug>/server/**` with `import 'server-only'`. Tag names **must** match [`cache_revalidation_policy.md`](../../architecture/ADR-005-nextjs-vercel-runtime.md).
 
 ```tsx
 import 'server-only'
@@ -625,7 +625,7 @@ See [`neon_prisma_migrations_guide.md`](../../architecture/ADR-001-migration-to-
 
 **2. Suspend timeout** — tune in Neon Console for production traffic patterns.
 
-**3. Transient errors (P1001)** — wrap critical read paths with retry when implementing auth/DB hot paths (pattern: small helper in `app/src/lib/db/` — add when `shared/domain` lands in P01+).
+**3. Transient errors (P1001)** — wrap critical read paths with retry when implementing auth/DB hot paths (pattern: small helper in `server/db/` — add when `shared/domain` lands in P01+).
 
 **4. Streaming shell as UX buffer** — even on cold start, user sees nav and skeletons immediately; DB latency hides behind visible fallbacks, not a blank screen.
 
@@ -654,7 +654,7 @@ Auth/session alone does **not** require `loading.tsx`; add it when the page fetc
 
 ### Content
 
-Reproduce **page chrome** (container, vertical rhythm) with `<Skeleton />` — not a generic full-page spinner. Use `Container` from `@/components/ui/container` and skeleton shapes from [`ui_states_contract.md`](../../general/ai_agent_ui_ux_guideline.md) S1.
+Reproduce **page chrome** (container, vertical rhythm) with `<Skeleton />` — not a generic full-page spinner. Use `Container` from `shared/ui/` and skeleton shapes from [`ui_states_contract.md`](../../general/ai_agent_ui_ux_guideline.md) S1.
 
 Reuse the same skeleton component in `loading.tsx` and Suspense fallback when they represent the **same** layout.
 
@@ -670,24 +670,9 @@ Reuse the same skeleton component in `loading.tsx` and Suspense fallback when th
 2. **Match structure** — header + N body lines + CTA → same block count in skeleton.
 3. **Fixed wrappers** — use `min-h-*` on containers when height is predictable.
 4. **One component per file** — shared skeletons as named exports per **react-one-component-per-file**.
-5. **Catalog primitive** — `<Skeleton />` from `@/components/ui/skeleton`, not bare pulsing divs.
+5. **Catalog primitive** — `<Skeleton />` from `shared/ui/ (при наличии подходящего компонента)`, not bare pulsing divs.
 
-```tsx
-import { Skeleton } from '@/components/ui/skeleton'
-
-export function TrainerCardSkeleton() {
-  return (
-    <div className="space-y-3 rounded-lg border border-border bg-card p-4">
-      <Skeleton className="h-6 w-3/4" />
-      <Skeleton className="h-4 w-full" />
-      <Skeleton className="h-4 w-2/3" />
-      <div className="flex justify-end pt-2">
-        <Skeleton className="h-9 w-24 rounded-md" />
-      </div>
-    </div>
-  )
-}
-```
+Пример для Circle: используйте существующие компоненты из `shared/ui/`, словари `shared/i18n/` и локальные границы Suspense или error.tsx.
 
 Wireframe matrix: [`ui_states_contract.md`](../../general/ai_agent_ui_ux_guideline.md) — per-route skeleton shapes.
 
@@ -699,39 +684,9 @@ Wireframe matrix: [`ui_states_contract.md`](../../general/ai_agent_ui_ux_guideli
 
 ### Rule
 
-Every segment with async server data **must** have `error.tsx` (colocated or inherited from parent). Copy from `@/lib/messages`; use `Button` from catalog — not raw `<button>`.
+Every segment with async server data **must** have `error.tsx` (colocated or inherited from parent). Copy from `shared/i18n`; use `Button` from catalog — not raw `<button>`.
 
-```tsx
-'use client'
-
-import { useEffect } from 'react'
-import { Button } from '@/components/ui/button'
-import { Container } from '@/components/ui/container'
-import { messages } from '@/lib/messages'
-
-export default function ClientBookingError({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string }
-  reset: () => void
-}) {
-  useEffect(() => {
-    console.error('[client/bookings]', error)
-  }, [error])
-
-  return (
-    <Container>
-      <div className="flex max-w-lg flex-col gap-4 py-8">
-        <p className="text-sm text-destructive">{messages.client.bookings.loadError}</p>
-        <Button type="button" onClick={() => reset()}>
-          {messages.common.retry}
-        </Button>
-      </div>
-    </Container>
-  )
-}
-```
+Пример для Circle: используйте существующие компоненты из `shared/ui/`, словари `shared/i18n/` и локальные границы Suspense или error.tsx.
 
 | Segment type | loading.tsx | error.tsx |
 |--------------|-------------|-----------|
@@ -747,30 +702,7 @@ Segment **`error.tsx`** handles route-level failures. For **partial** UI (one Su
 
 Prefer stable [`catchError`](https://nextjs.org/docs/app/getting-started/error-handling#nested-error-boundaries) from `next/error` (Next.js **16.3+**) — `retry()` re-fetches Server Component children; does not swallow `notFound()` / `redirect()`.
 
-```tsx
-// components/ui/region-error-boundary.tsx
-'use client'
-
-import { catchError, type ErrorInfo } from 'next/error'
-import { Button } from '@/components/ui/button'
-import { AlertText } from '@/components/atoms'
-
-function RegionErrorFallback(
-  props: { title?: string },
-  { retry }: ErrorInfo,
-) {
-  return (
-    <div className="rounded-lg border border-border bg-card p-4">
-      <AlertText>{props.title ?? '…'}</AlertText>
-      <Button type="button" variant="outline" className="mt-3" onClick={() => retry()}>
-        …
-      </Button>
-    </div>
-  )
-}
-
-export const RegionErrorBoundary = catchError(RegionErrorFallback)
-```
+Пример для Circle: используйте существующие компоненты из `shared/ui/`, словари `shared/i18n/` и локальные границы Suspense или error.tsx.
 
 ```tsx
 <RegionErrorBoundary title="…">
@@ -797,7 +729,7 @@ Do not use route skeletons for button pending states. See **ui-mutation-pending*
 
 ---
 
-## 14. EdenGames route examples
+## 14. Примеры маршрутов
 
 | Route | Pattern |
 |-------|---------|
@@ -817,9 +749,9 @@ With `cacheComponents: true`, **`cookies()` / `headers()` / `getLocale()` must n
 
 | Piece | Contract |
 |-------|----------|
-| `app/src/app/layout.tsx` | **Sync** `<html>/<body>`; `DEFAULT_LOCALE` + `getMessagesForLocale()`; **no** `readLocaleCookie()` / `auth()` at layout root |
+| `app/layout.tsx` | **Sync** `<html>/<body>`; `DEFAULT_LOCALE` + `getMessagesForLocale()`; **no** `readLocaleCookie()` / `auth()` at layout root |
 | `RootLayoutLocaleBridgeServer` | Inside `<Suspense>` — resolves session locale; updates `LocaleProvider` via `LocaleHydrationBridge` **without** remounting `{children}` |
-| `app/src/app/(marketing)/page.tsx` | **Sync** — only composes Suspense regions |
+| `app/(marketing)/page.tsx` | **Sync** — only composes Suspense regions |
 | `LandingHomeAboveFoldFallback` | Sync fallback — hero + nav on `DEFAULT_LOCALE` (LCP `<h1>` paints immediately) |
 | `LandingHomeAboveFold` | Async inside Suspense — `getLocale()` + `getCachedLandingPageMessages(locale)` |
 | `LandingPageRest` | Async inside separate Suspense — below-fold sections |
@@ -860,7 +792,7 @@ Run before finishing any `page.tsx`, segment `layout.tsx`, or colocated `loading
 
 - [ ] `page.tsx` — sync shell when `cacheComponents: true`; **`cookies()` / `headers()` / `getLocale()` only inside `<Suspense>` children** (see §14.1, [`blocking-route`](https://nextjs.org/docs/messages/blocking-route))
 - [ ] Root `layout.tsx` — single stable `<html>/<body>`; defer `auth()` / locale to Suspense bridge — not duplicate document trees in fallback
-- [ ] No heavy Prisma / slow I/O in `page.tsx` or segment layout — data in `*.server.tsx` or `src/data/**` behind `<Suspense>`
+- [ ] No heavy Prisma / slow I/O in `page.tsx` or segment layout — data in `*.server.tsx` or `server/** или games/<slug>/server/**` behind `<Suspense>`
 - [ ] Each independent DB-backed UI region — own `<Suspense fallback={<RegionSkeleton />}>`
 - [ ] Each heavy async child — separate file (`*.server.tsx` or clear `*-content.server.tsx` name)
 
@@ -890,7 +822,7 @@ Run before finishing any `page.tsx`, segment `layout.tsx`, or colocated `loading
 ### E. Skeletons & Neon
 
 - [ ] Skeletons structurally match content (CLS target < 0.1)
-- [ ] `@/components/ui/skeleton` — not bare div shimmer
+- [ ] `shared/ui/ (при наличии подходящего компонента)` — not bare div shimmer
 - [ ] One skeleton component per file when shared
 - [ ] Runtime uses pooled `DATABASE_URL` (`-pooler` hostname)
 
@@ -910,7 +842,7 @@ Verify on **Vercel preview** when available.
 | `loading.tsx` + Suspense fallback for same surface | Duplication | Pick segment vs region |
 | No `error.tsx` with async data | Unhandled throw crashes segment | Add colocated `error.tsx` |
 | Sequential independent Prisma calls | DB waterfall | `Promise.all` or split Suspense |
-| Direct Prisma in `page.tsx` | Breaks DAL contract | `src/data/**` + `server-only` |
+| Direct Prisma in `page.tsx` | Breaks DAL contract | `server/** или games/<slug>/server/**` + `server-only` |
 | False nested Suspense (ID in params) | Visual waterfall | Sibling Suspense boundaries |
 | Caching authorization decisions | Security drift | Auth on every read path |
 | New code using `unstable_cache` | Legacy Next 15 API | `'use cache'` + `cacheTag()` + `cacheLife()` |

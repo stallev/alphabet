@@ -1,6 +1,6 @@
 # TypeScript guidelines (single-app)
 
-**Аудитория:** AI-агенты в репозитории EdenGames (одно приложение, без workspace-пакетов).  
+**Аудитория:** AI-агенты в репозитории Circle (одно приложение, без workspace-пакетов).
 **Методология:** [`ai_first_methodology.md`](../../meta/ai_first_methodology.md)  
 **Правило:** `typescript-types.mdc`, `domain-literals-and-codes.mdc`
 

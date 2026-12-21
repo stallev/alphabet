@@ -6,13 +6,13 @@
 **Дата:** 2026-10-23  
 **Проверено по:** `next@16.4.5`, `prisma@7.8.0`, `engines.node` — `package.json`, 2026-10-23  
 **Зависит от:** ADR-001  
-**Затрагивает:** `proxy.ts`, `lib/auth.config.ts`, `lib/auth.ts`, `next.config.ts`, `package.json`
+**Затрагивает:** `proxy.ts`, `server/auth/auth.config.ts`, `server/auth/auth.ts`, `next.config.ts`, `package.json`
 
 ---
 
 ## Context
 
-EdenGames размещается на **Vercel**. Next.js 16 заменил перехват запросов: канонический файл — **`proxy.ts`** (не `middleware.ts`). Профиль качества **lean** (D8) откладывает Cache Components / Instant Navigations. В корневом `AGENTS.md` и старых правилах ещё указан **Prisma 6.x** — фактический пин в `package.json` — **Prisma 7.8.x** (зафиксировано здесь).
+Circle размещается на **Vercel**. Next.js 16 заменил перехват запросов: канонический файл — **`proxy.ts`** (не `middleware.ts`). Профиль качества **lean** (D8) откладывает Cache Components / Instant Navigations. Версия Prisma закреплена в `package.json` — **7.8.0**.
 
 ---
 
@@ -37,8 +37,8 @@ Bump patch **в рамках текущего minor** Next 16 — в задач�
 |------|--------|
 | Canonical file | Корневой `proxy.ts` |
 | Export | `export async function proxy(request: NextRequest)` |
-| Imports | Только `lib/auth.config.ts` (без Prisma) |
-| `lib/auth.ts` | **Запрещён** в `proxy.ts` — только Server Actions / Route Handlers |
+| Imports | Только `server/auth/auth.config.ts` (без Prisma) |
+| `server/auth/auth.ts` | **Запрещён** в `proxy.ts` — только Server Actions / Route Handlers |
 | Runtime | Node.js (не Edge в proxy) |
 
 ---
@@ -81,7 +81,7 @@ Bump patch **в рамках текущего minor** Next 16 — в задач�
 
 ### Negative
 
-- Расхождение legacy `AGENTS.md` (Prisma 6) до R01-CU8.
+- Версии зависимостей проверяются по `package.json`.
 - Возможный техдолг `cacheComponents` в config vs политика ADR.
 
 ### Security

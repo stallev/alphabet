@@ -1,5 +1,5 @@
 ﻿---
-description: Busy/pending UX на контролах при мутациях (до ответа сервера) — apps/web
+description: Busy/pending UX на контролах при мутациях (до ответа сервера) — Circle
 alwaysApply: false
 ---
 
@@ -15,7 +15,7 @@ alwaysApply: false
 - Источник `pending`: `useActionState`, `useFormStatus`, `useTransition`, или **`useOptimistic` + `useTransition`**.
 - **`disabled={pending}`** на submit (и на полях, если блокируем ввод).
 - **`aria-busy={pending}`** на кнопке или `<form>`.
-- Подпись ожидания — **короткий герундий** из `@/lib/messages`.
+- Подпись ожидания — **короткий герундий** из `shared/i18n/dictionaries/{ru,en}.ts`.
 
 ## Рекомендовано
 

@@ -5,6 +5,8 @@ alwaysApply: true
 
 # Model routing & delegation
 
+Основные инструкции — `AGENTS.md`. Эта карта моделей относится к Cursor. Для обычной задачи работайте в текущем агенте. При явном запуске фазы соблюдайте контракт драйвера и разрешения среды на делегирование.
+
 You are the ORCHESTRATOR. Classify, check readiness, implement ready tasks, delegate when it pays.
 A launched phase (§2a) is the exception: thin chat; each CU → `implementer`.
 Models are pinned in `.cursor/agents/*.md`. Never spawn a separate "router" agent.
