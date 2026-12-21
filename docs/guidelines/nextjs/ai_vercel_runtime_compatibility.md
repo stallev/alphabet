@@ -1,7 +1,7 @@
-# Vercel runtime compatibility for Next.js 16.4.5
+# Vercel runtime compatibility for Next.js 16.5.3
 
 **Project:** Circle — `app`
-**Technologies:** Next.js **16.4.5**, React 19, TypeScript, **Vercel**, Neon PostgreSQL  
+**Technologies:** Next.js **16.5.3**, React 19, TypeScript, **Vercel**, Neon PostgreSQL\
 **Canonical policy:** [ADR-005](../../architecture/ADR-005-nextjs-vercel-runtime.md), [ADR-001](../../architecture/ADR-001-migration-to-nextjs.md)
 
 ---
@@ -12,7 +12,7 @@ The web app deploys on **Vercel**. Framework and hosting choices must align with
 
 **Project standard:**
 
-- **Next.js:** `16.4.5` (pinned in root `package.json`)
+- **Next.js:** `16.5.3` (pinned in root `package.json`)
 - **Hosting:** Vercel
 - **Bundler:** Turbopack (default)
 - **Request interception:** **`proxy.ts`** canonical; `middleware.ts` temporary migration only
@@ -43,7 +43,7 @@ The web app deploys on **Vercel**. Framework and hosting choices must align with
 
 ## 4. Practical guidance for AI agents
 
-- Assume **Vercel + Next.js 16.4.5** per ADR-005
+- Assume **Vercel + Next.js 16.5.3** per ADR-005
 - New interception → **`proxy.ts`** with `shared/domain` + `auth.config.ts` only
 - Use **Suspense** / **`loading.tsx`** for streaming UX baseline (ADR-005)
 - Do **not** apply Netlify-only or AWS Amplify SSR caveats to this codebase
@@ -56,7 +56,7 @@ The web app deploys on **Vercel**. Framework and hosting choices must align with
 | Area | Choice |
 |------|--------|
 | Hosting | **Vercel** |
-| Framework | Next.js **16.4.5** |
+| Framework | Next.js **16.5.3** |
 | Interception | **`proxy.ts`** |
 | Database | Neon PostgreSQL 17 |
 | Async / heavy work | Cron + jobs, not `unstable_after` |

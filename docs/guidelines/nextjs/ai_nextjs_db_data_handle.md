@@ -1,6 +1,6 @@
 # Next.js Data Access: Server Actions vs Route Handlers (Circle)
 
-**Version:** 1.2 · **Stack:** Next.js **16.4.5** App Router, React 19, Prisma v7, Neon, Vercel  
+**Version:** 1.2 · **Stack:** Next.js **16.5.3** App Router, React 19, Prisma v7, Neon, Vercel\
 **Methodology:** [`docs/meta/ai_first_methodology.md`](../../meta/ai_first_methodology.md)  
 **Runtime:** [ADR-005](../../architecture/ADR-005-nextjs-vercel-runtime.md)  
 **Reference:** EdenGames snapshot ``ai_nextjs_db_data_handle.md``  
@@ -36,7 +36,7 @@ AI agents **MUST** follow this when implementing data access or mutations.
 
 ---
 
-## 4. Async Request APIs (Next.js 16.4.5)
+## 4. Async Request APIs (Next.js 16.5.3)
 
 ```ts
 const cookieStore = await cookies();

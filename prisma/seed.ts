@@ -1,6 +1,6 @@
 import { config } from 'dotenv';
-config({ path: '.env.local' });
-config();
+config({ path: '.env.local', quiet: true });
+config({ quiet: true });
 
 import { PrismaClient } from '../generated/client';
 import { PrismaNeon } from '@prisma/adapter-neon';

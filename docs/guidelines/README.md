@@ -1,6 +1,6 @@
 # Guidelines — Circle
 
-Нормы реализации для Next.js **16.4.5**, single-app и профиля качества **lean**.
+Нормы реализации для Next.js **16.5.3**, single-app и профиля качества **lean**.
 
 **Методология:** [`docs/meta/ai_first_methodology.md`](../meta/ai_first_methodology.md)  
 **Иерархия источников:** [`AGENTS.md`](../../AGENTS.md).

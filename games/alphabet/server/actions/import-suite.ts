@@ -18,7 +18,7 @@ export async function importSuiteAction(rawJson: unknown): Promise<ImportResult>
 
   const parsed = suiteImportSchema.safeParse(rawJson);
   if (!parsed.success) {
-    const firstError = parsed.error.errors[0];
+    const firstError = parsed.error.issues[0];
     const errorMessage = firstError
       ? `${firstError.path.join('.')}: ${firstError.message}`
       : 'Неверный формат JSON';
