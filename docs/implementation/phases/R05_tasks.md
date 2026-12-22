@@ -32,7 +32,7 @@
 
 - [ ] R05-T5 · T3 · Записать обе коллекции атомарно · PRD: [D §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [data §1.2](../contracts/timeline_data.md) · Spec: [data §1.3](../specs/timeline_data.md)
       Files: `games/timeline/server/import-catalog{,.test}.ts`, `prisma/import-timeline.ts`
-      Acceptance: На разрешённом тестовом стенде повтор даёт 0 новых строк, конфликт и сбой второго набора откатывают запись.
+      Acceptance: Реализовать также --apply-production по [§1.5](../specs/timeline_data.md). На тестовом стенде повтор даёт 0 новых строк, конфликт и сбой второго набора откатывают запись. Защиту рабочего режима проверить без рабочих записей. Саму миграцию и публикацию на рабочей БД выполняет оркестратор после коммита.
       Paths: H [D-H] · N [D-N] · S [D-S]
       Tests: [D §1.1](../specs/timeline_acceptance.md)
 
