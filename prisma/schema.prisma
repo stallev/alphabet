@@ -94,3 +94,90 @@ model Question {
   @@index([suiteId])
   @@map("questions")
 }
+
+// ─── Timeline catalog ────────────────────────────────────────────────────────
+// Версионированный каталог Timeline. Частичный UNIQUE (slug) WHERE published
+// и CHECK-ограничения заданы в SQL миграции.
+
+/// Версия набора Timeline (jesus | acts). Публикация переключается целиком.
+model TimelineDataset {
+  slug      String  @db.Text
+  version   Int
+  published Boolean @default(false)
+  checksum  String  @db.Text
+  metadata  Json
+
+  events TimelineEvent[]
+
+  @@id([slug, version])
+  @@map("timeline_datasets")
+}
+
+/// Событие набора в исходном и игровом порядке.
+model TimelineEvent {
+  slug            String @db.Text
+  version         Int
+  externalId      String @map("external_id") @db.Text
+  sourceOrder     Int    @map("source_order")
+  chronologyOrder Int    @map("chronology_order")
+  periodId        String @map("period_id") @db.Text
+  dateFrom        Int    @map("date_from")
+  dateTo          Int    @map("date_to")
+  certainty       String @db.Text
+  metadata        Json
+
+  dataset         TimelineDataset          @relation(fields: [slug, version], references: [slug, version], onDelete: Restrict, onUpdate: Restrict)
+  translations    TimelineEventTranslation[]
+  references      TimelineEventReference[]
+  chronologyRules TimelineChronologyRule[]
+
+  @@unique([slug, version, sourceOrder])
+  @@unique([slug, version, chronologyOrder])
+  @@id([slug, version, externalId])
+  @@map("timeline_events")
+}
+
+/// Перевод события (в v1 только ru).
+model TimelineEventTranslation {
+  slug       String @db.Text
+  version    Int
+  externalId String @map("external_id") @db.Text
+  locale     String @db.Text
+  title      String @db.Text
+  summary    String @db.Text
+
+  event TimelineEvent @relation(fields: [slug, version, externalId], references: [slug, version, externalId], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([slug, version, externalId, locale])
+  @@map("timeline_event_translations")
+}
+
+/// Ссылка на Писание в исходном порядке события.
+model TimelineEventReference {
+  slug       String @db.Text
+  version    Int
+  externalId String @map("external_id") @db.Text
+  position   Int
+  book       String @db.Text
+  chapter    Int
+  verses     String @db.Text
+
+  event TimelineEvent @relation(fields: [slug, version, externalId], references: [slug, version, externalId], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([slug, version, externalId, position])
+  @@map("timeline_event_references")
+}
+
+/// Членство события в группе несовместимых событий.
+model TimelineChronologyRule {
+  slug       String @db.Text
+  version    Int
+  groupId    String @map("group_id") @db.Text
+  externalId String @map("external_id") @db.Text
+
+  event TimelineEvent @relation(fields: [slug, version, externalId], references: [slug, version, externalId], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([slug, version, groupId, externalId])
+  @@index([slug, version, externalId])
+  @@map("timeline_chronology_rules")
+}

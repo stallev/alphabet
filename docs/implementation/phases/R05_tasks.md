@@ -6,37 +6,37 @@
 
 Миграция и безопасный импорт. Smoke none отключает только отдельную остановку драйвера. Все строки UI обязательны для обоих агентов.
 
-- [ ] R05-T1 · T3 · Создать модели и ограничения · PRD: [D §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [data §1.1](../contracts/timeline_data.md) · Spec: [data §1.3](../specs/timeline_data.md)
+- [x] R05-T1 · T3 · Создать модели и ограничения · PRD: [D §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [data §1.1](../contracts/timeline_data.md) · Spec: [data §1.3](../specs/timeline_data.md)
       Files: `prisma/schema.prisma`, `prisma/migrations/20261222000100_timeline_catalog/migration.sql`, `docs/architecture/database_schema.md`
       Acceptance: Миграция добавляет пять таблиц и частичный индекс. Проверить SQL, FK, генерацию клиента, прежняя схема и история миграций сохранены.
       Paths: H [D-H] · N [D-N] · S [D-S]
       Tests: [D §1.1](../specs/timeline_acceptance.md)
 
-- [ ] R05-T2 · T3 · Описать адаптеры источников и общий тип · PRD: [D §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [data §1.2](../contracts/timeline_data.md) · Spec: [data §1.1](../specs/timeline_data.md)
+- [x] R05-T2 · T3 · Описать адаптеры источников и общий тип · PRD: [D §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [data §1.2](../contracts/timeline_data.md) · Spec: [data §1.1](../specs/timeline_data.md)
       Files: `games/timeline/validators/source{,.test}.ts`, `games/timeline/data/normalize{,.test}.ts`
       Acceptance: Два формата → 58 и 112 объектов без потери metadata. Пустая ссылка или дубль останавливает импорт.
       Paths: H [D-H] · N [D-N] · S [D-S]
       Tests: [D §1.1](../specs/timeline_acceptance.md)
 
-- [ ] R05-T3 · T3 · Кодировать поправки и группы · PRD: [D §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [data §1.1](../contracts/timeline_data.md) · Spec: [data §1.2](../specs/timeline_data.md)
+- [x] R05-T3 · T3 · Кодировать поправки и группы · PRD: [D §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [data §1.1](../contracts/timeline_data.md) · Spec: [data §1.2](../specs/timeline_data.md)
       Files: `games/timeline/data/chronology{,.test}.ts`, `games/timeline/data/ordered-ids.ts`
       Acceptance: Сохранить массивы externalId в игровом порядке по slug и тест равенства нормализации, без метаданных. Проверить ранги 18,23,24,19 и все членства, J2 и J4 пересекаются только на 13.
       Paths: H [D-H] · N [D-N] · S [D-S]
       Tests: [D §1.1](../specs/timeline_acceptance.md)
 
-- [ ] R05-T4 · T3 · Собрать CLI предварительной проверки · PRD: [D §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [data §1.2](../contracts/timeline_data.md) · Spec: [data §1.3](../specs/timeline_data.md)
+- [x] R05-T4 · T3 · Собрать CLI предварительной проверки · PRD: [D §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [data §1.2](../contracts/timeline_data.md) · Spec: [data §1.3](../specs/timeline_data.md)
       Files: `prisma/import-timeline.ts`, `games/timeline/data/prepare-import{,.test}.ts`
       Acceptance: dry-run печатает счётчики и checksum без подключения к БД. Посторонний флаг отклоняется.
       Paths: H [D-H] · N [D-N] · S [D-S]
       Tests: [D §1.1](../specs/timeline_acceptance.md)
 
-- [ ] R05-T5 · T3 · Записать обе коллекции атомарно · PRD: [D §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [data §1.2](../contracts/timeline_data.md) · Spec: [data §1.3](../specs/timeline_data.md)
+- [x] R05-T5 · T3 · Записать обе коллекции атомарно · PRD: [D §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [data §1.2](../contracts/timeline_data.md) · Spec: [data §1.3](../specs/timeline_data.md)
       Files: `games/timeline/server/import-catalog{,.test}.ts`, `prisma/import-timeline.ts`
       Acceptance: Реализовать также --apply-production по [§1.5](../specs/timeline_data.md). На тестовом стенде повтор даёт 0 новых строк, конфликт и сбой второго набора откатывают запись. Защиту рабочего режима проверить без рабочих записей. Саму миграцию и публикацию на рабочей БД выполняет оркестратор после коммита.
       Paths: H [D-H] · N [D-N] · S [D-S]
       Tests: [D §1.1](../specs/timeline_acceptance.md)
 
-- [ ] R05-T6 · T3 · Закрепить интеграционную проверку и откат · PRD: [D §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [data §1.2](../contracts/timeline_data.md) · Spec: [data §1.3](../specs/timeline_data.md)
+- [x] R05-T6 · T3 · Закрепить интеграционную проверку и откат · PRD: [D §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [data §1.2](../contracts/timeline_data.md) · Spec: [data §1.3](../specs/timeline_data.md)
       Files: `games/timeline/server/import-catalog.integration.test.ts`, `docs/architecture/database_schema.md`
       Acceptance: Обычный test не открывает соединение. Обязательный отдельный прогон D по §1.3 на тестовой БД подтверждает 170 событий, ссылки, группы, защиту публикации и неизменность Alphabet. Записать порядок восстановления.
       Paths: H [D-H] · N [D-N] · S [D-S]
