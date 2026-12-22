@@ -6,37 +6,37 @@
 
 Состояние и расчёт игры. Smoke none отключает только отдельную остановку драйвера. Все строки UI обязательны для обоих агентов.
 
-- [ ] R06-T1 · T2 · Определить конфигурацию и типы команд движка · PRD: [E §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [engine §1.1](../contracts/timeline_engine.md) · Spec: [acceptance §1.1](../specs/timeline_acceptance.md)
+- [x] R06-T1 · T2 · Определить конфигурацию и типы команд движка · PRD: [E §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [engine §1.1](../contracts/timeline_engine.md) · Spec: [acceptance §1.1](../specs/timeline_acceptance.md)
       Files: `games/timeline/logic/types.ts`, `games/timeline/validators/config{,.test}.ts`
       Acceptance: Допустимы 1 и 99, отклонены 0, 100, дубли режимов и активных имён. Флаги без таймера сохранены.
       Paths: H [E-H] · N [E-N] · S [E-S]
       Tests: [E §1.1](../specs/timeline_acceptance.md)
 
-- [ ] R06-T2 · T2 · Рассчитать базовые очки и бонус · PRD: [E §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [engine §1.3](../contracts/timeline_engine.md) · Spec: [acceptance §1.2](../specs/timeline_acceptance.md)
+- [x] R06-T2 · T2 · Рассчитать базовые очки и бонус · PRD: [E §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [engine §1.3](../contracts/timeline_engine.md) · Spec: [acceptance §1.2](../specs/timeline_acceptance.md)
       Files: `games/timeline/logic/scoring{,.test}.ts`
       Acceptance: Таблицы пяти режимов и все пороги §1.2 пройдены, этап 1 не получает бонуса.
       Paths: H [E-H] · N [E-N] · S [E-S]
       Tests: [E §1.1](../specs/timeline_acceptance.md)
 
-- [ ] R06-T3 · T2 · Вынести расчёт активного времени · PRD: [E §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [engine §1.4](../contracts/timeline_engine.md) · Spec: [acceptance §1.2](../specs/timeline_acceptance.md)
+- [x] R06-T3 · T2 · Вынести расчёт активного времени · PRD: [E §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [engine §1.4](../contracts/timeline_engine.md) · Spec: [acceptance §1.2](../specs/timeline_acceptance.md)
       Files: `games/timeline/logic/clock{,.test}.ts`
       Acceptance: Проверить заморозку, отмену, равенство лимиту, остановку межблочного отсчёта и два этапа.
       Paths: H [E-H] · N [E-N] · S [E-S]
       Tests: [E §1.1](../specs/timeline_acceptance.md)
 
-- [ ] R06-T4 · T2 · Определить очередь, выбывание и победу · PRD: [E §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [engine §1.3](../contracts/timeline_engine.md) · Spec: [acceptance §1.2](../specs/timeline_acceptance.md)
+- [x] R06-T4 · T2 · Определить очередь, выбывание и победу · PRD: [E §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [engine §1.3](../contracts/timeline_engine.md) · Spec: [acceptance §1.2](../specs/timeline_acceptance.md)
       Files: `games/timeline/logic/teams{,.test}.ts`
       Acceptance: Приоритет последней активной команды, выбывший лидер исключён, ничья и пропуск B пройдены.
       Paths: H [E-H] · N [E-N] · S [E-S]
       Tests: [E §1.1](../specs/timeline_acceptance.md)
 
-- [ ] R06-T5 · T2 · Собрать автомат переходов с защитой от повторов · PRD: [E §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [engine §1.2](../contracts/timeline_engine.md) · Spec: [acceptance §1.2](../specs/timeline_acceptance.md)
+- [x] R06-T5 · T2 · Собрать автомат переходов с защитой от повторов · PRD: [E §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [engine §1.2](../contracts/timeline_engine.md) · Spec: [acceptance §1.2](../specs/timeline_acceptance.md)
       Files: `games/timeline/logic/match{,.test}.ts`, `games/timeline/logic/types.ts`
       Acceptance: Фикстуры с заранее проверенным исходом → decision, review, transition и finished. Повтор revision не изменяет счёт, ход передан один раз.
       Paths: H [E-H] · N [E-N] · S [E-S]
       Tests: [E §1.1](../specs/timeline_acceptance.md)
 
-- [ ] R06-T6 · T2 · Создать фабрику Zustand и формат снимка · PRD: [E §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [client §1.3](../contracts/timeline_client.md) · Spec: [acceptance §1.1](../specs/timeline_acceptance.md)
+- [x] R06-T6 · T2 · Создать фабрику Zustand и формат снимка · PRD: [E §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [client §1.3](../contracts/timeline_client.md) · Spec: [acceptance §1.1](../specs/timeline_acceptance.md)
       Files: `games/timeline/store{,.test}.ts`, `games/timeline/validators/snapshot{,.test}.ts`
       Acceptance: Два экземпляра независимы, снимок без функций, недопустимые стадии и размеры отклонены. Подключение браузера отложено до F.
       Paths: H [E-H] · N [E-N] · S [E-S]
