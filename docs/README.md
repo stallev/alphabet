@@ -2,6 +2,17 @@
 
 Для изменения поведения конкретной игры начните с её сценариев. Для изменения общей оболочки, маршрутов или формата данных проверьте применимые решения и контракты. Приоритет источников установлен в [AGENTS.md](../AGENTS.md).
 
+## Таймлайн · план реализации
+
+[PRD и требования](games/timeline/prd.md) · [аудит и снимки](games/timeline/ux-audit.md) · [решение](architecture/ADR-008-timeline.md) · [стартовый промпт](prompts/timeline-start.md). Фазы подготовлены, реализация не запускалась.
+
+| Фаза | Описание | Задачи |
+|---|---|---|
+| R05 | [Данные и портал](implementation/phases/R05_phase_description.md) | [Два CU](implementation/phases/R05_tasks.md) |
+| R06 | [Движок и программа](implementation/phases/R06_phase_description.md) | [Два CU](implementation/phases/R06_tasks.md) |
+| R07 | [Игровые экраны](implementation/phases/R07_phase_description.md) | [Два CU](implementation/phases/R07_tasks.md) |
+| R08 | [Восстановление и выпуск](implementation/phases/R08_phase_description.md) | [Два CU](implementation/phases/R08_tasks.md) |
+
 ## Игры
 
 | Игра | С чего начать | Дополнительные материалы |

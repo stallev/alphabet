@@ -1,5 +1,7 @@
 # Схема базы данных (канон)
 
+> Проект R05, ещё не применён — [пять моделей Timeline, ключи и ограничения](../implementation/contracts/timeline_data.md). До миграции источником фактической схемы остаётся prisma/schema.prisma.
+
 **Тип:** Architecture  
 **Статус:** Canonical  
 **Версия:** 1.0  

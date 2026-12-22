@@ -10,6 +10,7 @@ body{margin:0;color:var(--ink);background:#eaf2f4;font:600 16px/1.35 Manrope,sys
 button,select{font:inherit;color:inherit;background:white;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;cursor:pointer;touch-action:manipulation;font-weight:750}
 button,.row,nav,header,.team,.controls,.brand,.status,.time,.hint,.errors{display:flex;align-items:center;justify-content:center;gap:8px}
 button:disabled{opacity:.55;cursor:default}
+.event:disabled,.slot:disabled{opacity:1}
 button:focus-visible,select:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 @media(hover:hover){button:hover:enabled{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}}
 button:active{box-shadow:inset 0 1px 2px rgb(18 48 58/.08)}
@@ -255,11 +256,24 @@ summary{cursor:pointer;color:var(--teal);font-size:15px;padding:10px 0}
 .points div:last-child{background:var(--teal);color:white}
 .points small{display:block;color:var(--muted)}
 .earned{font-size:16px;color:var(--teal);font-weight:800}
+.feedbackOptions{display:grid;gap:8px;margin:12px 0}
+.feedbackOptions label{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:44px;margin:0;font-size:16px}
+.feedbackOptions input{width:20px;height:20px;accent-color:var(--teal)}
+.feedbackOptions .controls{margin:0;justify-content:flex-start;flex-wrap:wrap}
+.feedbackOptions button{font-size:14px}
+#celebration{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:10}
+.confettiPiece{position:absolute;top:-18px;width:9px;height:15px;border-radius:2px;animation:confettiFall 1.8s ease-in forwards}
+@keyframes confettiFall{to{transform:translate(var(--drift),105vh) rotate(540deg);opacity:0}}
+article.feedbackGood{outline:2px solid var(--teal);outline-offset:-2px}
+article.feedbackBad{outline:2px solid var(--red);outline-offset:-2px}
+dialog.feedbackGood{outline:2px solid var(--teal)}
+dialog.feedbackBad{outline:2px solid var(--red)}
+@media(prefers-reduced-motion:reduce){.confettiPiece{display:none}}
 @media(max-width:649px){.turn{flex-wrap:wrap;justify-content:flex-start}.team strong{max-width:100%}.ribbon{max-width:32%}}
 </style>
 <body><div class="bar"><header id="head"></header></div>
 <main><nav aria-label="Режим игры"></nav><div id="teams"></div><article></article><div class="hint"></div></main>
-<dialog></dialog>
+<dialog></dialog><div id="celebration" aria-hidden="true"></div>
 <script>
 'use strict'
 const icons={"BookOpen":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-book-open\" aria-hidden=\"true\"><path d=\"M12 5v16\"></path><path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\"></path></svg>","ChevronDown":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-down\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></svg>","CircleHelp":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-circle-question-mark lucide-help-circle lucide-circle-help\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><path d=\"M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5\"></path><path d=\"M12 17h.01\"></path></svg>","Settings2":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-settings-2\" aria-hidden=\"true\"><path d=\"M14 17H5\"></path><path d=\"M19 7h-9\"></path><circle cx=\"17\" cy=\"17\" r=\"3\"></circle><circle cx=\"7\" cy=\"7\" r=\"3\"></circle></svg>","Pause":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-pause\" aria-hidden=\"true\"><rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"></rect><rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"></rect></svg>","Play":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-play\" aria-hidden=\"true\"><path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"></path></svg>","ArrowRight":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-right\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"m12 5 7 7-7 7\"></path></svg>","ArrowLeft":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-left\" aria-hidden=\"true\"><path d=\"m12 19-7-7 7-7\"></path><path d=\"M19 12H5\"></path></svg>","CircleCheck":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-circle-check lucide-check-circle-2\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><path d=\"m16 9-5.5 5.5L8 12\"></path></svg>","CircleX":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-circle-x lucide-x-circle\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><path d=\"m15 9-6 6\"></path><path d=\"m9 9 6 6\"></path></svg>","Timer":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-timer\" aria-hidden=\"true\"><line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\"></line><line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\"></line><circle cx=\"12\" cy=\"14\" r=\"8\"></circle></svg>","RotateCcw":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-rotate-ccw\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"></path><path d=\"M3 3v5h5\"></path></svg>","Undo2":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-undo-2\" aria-hidden=\"true\"><path d=\"M9 14 4 9l5-5\"></path><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11\"></path></svg>","Mountain":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-mountain\" aria-hidden=\"true\"><path d=\"M9.895 2.553a1 1 0 0 0-1.777-.021l-.061.135-6 17A1 1 0 0 0 3 21h18a1 1 0 0 0 .942-1.336l-5-14a1 1 0 0 0-1.717-.296l-1.208 1.993a1 1 0 0 1-1.752-.067z\"></path></svg>","Sun":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-sun\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"></circle><path d=\"M12 2v2\"></path><path d=\"M12 20v2\"></path><path d=\"m4.93 4.93 1.41 1.41\"></path><path d=\"m17.66 17.66 1.41 1.41\"></path><path d=\"M2 12h2\"></path><path d=\"M20 12h2\"></path><path d=\"m6.34 17.66-1.41 1.41\"></path><path d=\"m19.07 4.93-1.41 1.41\"></path></svg>","Waves":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-waves-horizontal lucide-waves\" aria-hidden=\"true\"><path d=\"M2 12q2.5 2 5 0t5 0 5 0 5 0\"></path><path d=\"M2 19q2.5 2 5 0t5 0 5 0 5 0\"></path><path d=\"M2 5q2.5 2 5 0t5 0 5 0 5 0\"></path></svg>","Leaf":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-leaf\" aria-hidden=\"true\"><path d=\"M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20\"></path><path d=\"M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13\"></path></svg>","Flame":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-flame\" aria-hidden=\"true\"><path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\"></path></svg>","Bird":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-bird\" aria-hidden=\"true\"><path d=\"M16 7h.01\"></path><path d=\"M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20\"></path><path d=\"m20 7 2 .5-2 .5\"></path><path d=\"M10 18v3\"></path><path d=\"M14 17.75V21\"></path><path d=\"M7 18a6 6 0 0 0 3.84-10.61\"></path></svg>","ListOrdered":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-list-ordered\" aria-hidden=\"true\"><path d=\"M11 5h10\"></path><path d=\"M11 12h10\"></path><path d=\"M11 19h10\"></path><path d=\"M4 4h1v5\"></path><path d=\"M4 9h2\"></path><path d=\"M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02\"></path></svg>","ArrowLeftRight":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-left-right\" aria-hidden=\"true\"><path d=\"M8 3 4 7l4 4\"></path><path d=\"M4 7h16\"></path><path d=\"m16 21 4-4-4-4\"></path><path d=\"M20 17H4\"></path></svg>","Search":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-search\" aria-hidden=\"true\"><path d=\"m21 21-4.34-4.34\"></path><circle cx=\"11\" cy=\"11\" r=\"8\"></circle></svg>","MapPin":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-map-pin\" aria-hidden=\"true\"><path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"></path><circle cx=\"12\" cy=\"10\" r=\"3\"></circle></svg>","Route":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-route\" aria-hidden=\"true\"><path d=\"M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15\"></path><circle cx=\"18\" cy=\"19\" r=\"3\"></circle><circle cx=\"6\" cy=\"5\" r=\"3\"></circle></svg>","Keyboard":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-keyboard\" aria-hidden=\"true\"><path d=\"M10 8h.01\"></path><path d=\"M12 12h.01\"></path><path d=\"M14 8h.01\"></path><path d=\"M16 12h.01\"></path><path d=\"M18 8h.01\"></path><path d=\"M6 8h.01\"></path><path d=\"M7 16h10\"></path><path d=\"M8 12h.01\"></path><rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\"></rect></svg>","X":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-x\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"></path><path d=\"m6 6 12 12\"></path></svg>","Trophy":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-trophy\" aria-hidden=\"true\"><path d=\"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2\"></path><path d=\"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2\"></path><path d=\"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3\"></path><path d=\"M4 22h16\"></path><path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\"></path><path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\"></path></svg>","Check":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg>","SkipForward":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-skip-forward\" aria-hidden=\"true\"><path d=\"M21 4v16\"></path><path d=\"M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z\"></path></svg>","Maximize":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-maximize\" aria-hidden=\"true\"><path d=\"M8 3H5a2 2 0 0 0-2 2v3\"></path><path d=\"M21 8V5a2 2 0 0 0-2-2h-3\"></path><path d=\"M3 16v3a2 2 0 0 0 2 2h3\"></path><path d=\"M16 21h3a2 2 0 0 0 2-2v-3\"></path></svg>","Minimize":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-minimize\" aria-hidden=\"true\"><path d=\"M8 3v3a2 2 0 0 1-2 2H3\"></path><path d=\"M21 8h-3a2 2 0 0 1-2-2V3\"></path><path d=\"M3 16h3a2 2 0 0 1 2 2v3\"></path><path d=\"M16 21v-3a2 2 0 0 1 2-2h3\"></path></svg>"}, data=[[[1,"Рождение Иисуса в Вифлееме","Мф 1:18-25"],[2,"Симеон встречает Младенца Иисуса в храме","Лк 2:22-38"],[3,"Семья Иисуса возвращается в Назарет","Мф 2:19-23"],[4,"Иоанн Креститель призывает к покаянию","Мф 3:1-12"],[5,"Крещение Иисуса в Иордане","Мф 3:13-17"],[6,"Иисус отвергает искушения в пустыне","Мф 4:1-11"],[7,"Первые ученики идут за Иисусом по свидетельству Иоанна","Ин 1:35-51"],[8,"Иисус превращает воду в вино на свадьбе в Кане","Ин 2:1-11"],[9,"Очищение храма в начале служения по Евангелию от Иоанна","Ин 2:13-22"],[10,"Ночная беседа Иисуса с Никодимом","Ин 3:1-21"],[11,"Беседа Иисуса с самарянкой у колодца Иакова","Ин 4:1-42"],[12,"Иисус исцеляет сына царедворца на расстоянии","Ин 4:46-54"],[13,"Иисус начинает проповедовать в Галилее","Мф 4:12-17"],[14,"Иисус призывает Петра, Андрея, Иакова и Иоанна у моря","Мф 4:18-22"],[15,"Иисус исцеляет тёщу Петра","Мф 8:14-17"],[16,"Иисус исцеляет расслабленного, спущенного через кровлю","Мф 9:1-8"],[17,"Иисус призывает Матфея от мытницы","Мф 9:9-13"],[18,"Нагорная проповедь Иисуса","Мф 5:1-48"],[19,"Иисус усмиряет бурю на море","Мф 8:23-27"],[20,"Иисус изгоняет бесов в стране Гадаринской","Мф 8:28-34"],[21,"Иисус воскрешает дочь Иаира","Мф 9:18-26"],[22,"Иисус насыщает пять тысяч человек","Мф 14:13-21"],[23,"Иисус идёт по воде к ученикам в лодке","Мф 14:22-33"],[24,"Иисус беседует о хлебе жизни","Ин 6:22-71"],[25,"Иисус исцеляет сухорукого в субботу","Мф 12:9-14"],[26,"Иисус воскрешает сына вдовы в Наине","Лк 7:11-17"],[27,"Иисус рассказывает притчи о Царстве","Мф 13:1-52"],[28,"Иисус посылает двенадцать проповедовать и исцелять","Мф 10:1-42"],[29,"Ирод предаёт Иоанна Крестителя смерти","Мф 14:1-12"],[30,"Иисус исцеляет расслабленного у купальни Вифезда","Ин 5:1-18"],[31,"Иисус исцеляет дочь женщины-хананеянки","Мф 15:21-28"],[32,"Иисус исцеляет глухого косноязычного в Десятиградии","Мк 7:31-37"],[33,"Иисус насыщает четыре тысячи человек","Мф 15:32-39"],[34,"Пётр исповедует Иисуса Христом","Мф 16:13-20"],[35,"Преображение Иисуса перед Петром, Иаковом и Иоанном","Мф 17:1-8"],[36,"Иисус исцеляет отрока, которого не смогли исцелить ученики","Мф 17:14-21"],[37,"Иисус ставит ребёнка в пример спорящим о первенстве ученикам","Мф 18:1-6"],[38,"Иисус учит в храме на празднике Кущей","Ин 7:1-52"],[39,"Иисус исцеляет слепорождённого","Ин 9:1-41"],[40,"Иисус говорит о добром пастыре","Ин 10:1-21"],[41,"Иисус воскрешает Лазаря в Вифании","Ин 11:1-44"],[42,"Иисус благословляет детей","Мф 19:13-15"],[43,"Богатый юноша уходит от Иисуса с печалью","Мф 19:16-30"],[44,"Иисус рассказывает притчу о милосердном самарянине","Лк 10:25-37"],[45,"Иисус гостит у Марфы и Марии","Лк 10:38-42"],[46,"Иисус останавливается у Закхея в Иерихоне","Лк 19:1-10"],[47,"Торжественный вход Иисуса в Иерусалим на ослёнке","Мф 21:1-11"],[48,"Очищение храма в последнюю неделю перед распятием по синоптическим Евангелиям","Мф 21:12-17"],[49,"Тайная вечеря Иисуса с учениками","Мф 26:17-30"],[50,"Молитва Иисуса в Гефсиманском саду и Его арест","Мф 26:36-56"],[51,"Пилат судит Иисуса","Мф 27:11-26"],[52,"Распятие Иисуса на Голгофе","Мф 27:32-56"],[53,"Иосиф Аримафейский погребает Иисуса","Мф 27:57-61"],[54,"Женщины находят пустую гробницу после воскресения Иисуса","Мф 28:1-10"],[55,"Иисус встречает двух учеников на пути в Еммаус","Лк 24:13-35"],[56,"Воскресший Иисус является Фоме","Ин 20:24-29"],[57,"Воскресший Иисус является ученикам у Тивериадского моря","Ин 21:1-14"],[58,"Вознесение Иисуса Христа","Деян 1:1-11"]],[[1,"Вознесение Иисуса на Елеонской горе","Деян 1:1-11"],[2,"Ученики возвращаются в Иерусалим и молятся в горнице","Деян 1:12-14"],[3,"Избрание Матфия вместо Иуды","Деян 1:15-26"],[4,"Сошествие Святого Духа в день Пятидесятницы","Деян 2:1-13"],[5,"После речи Петра крестятся около трёх тысяч человек","Деян 2:14-41"],[6,"Первые верующие собираются для учения, молитвы и преломления хлеба","Деян 2:42-47"],[7,"Пётр и Иоанн исцеляют хромого у Красных дверей храма","Деян 3:1-10"],[8,"Пётр обращается к народу в притворе Соломоновом","Деян 3:11-26"],[9,"Петра и Иоанна допрашивают в синедрионе и отпускают","Деян 4:1-22"],[10,"Община молится после освобождения Петра и Иоанна","Деян 4:23-31"],[11,"Варнава приносит деньги от продажи земли апостолам","Деян 4:32-37"],[12,"Анания и Сапфира скрывают часть денег за землю","Деян 5:1-11"],[13,"Больных выносят на улицы в надежде на тень Петра","Деян 5:12-16"],[14,"Апостолов вновь арестовывают и освобождают после речи Гамалиила","Деян 5:17-42"],[15,"Филипп проповедует Христа в Самарии","Деян 8:4-8"],[16,"Пётр обличает Симона волхва в Самарии","Деян 8:9-25"],[17,"Филипп крестит эфиопского вельможу","Деян 8:26-40"],[18,"Избрание семи служителей для помощи вдовам","Деян 6:1-7"],[19,"Стефана побивают камнями","Деян 7:54-60"],[20,"После гибели Стефана начинается гонение на церковь","Деян 8:1-3"],[21,"Савл встречает Иисуса на пути в Дамаск","Деян 9:1-9"],[22,"Савл прозревает после прихода Анании и крестится","Деян 9:10-19"],[23,"Стефана хватают и приводят в синедрион","Деян 6:8-15"],[24,"Стефан произносит речь перед синедрионом","Деян 7:1-53"],[25,"Савл проповедует в Дамаске и бежит в корзине через стену","Деян 9:20-25"],[26,"Варнава приводит Савла к апостолам в Иерусалиме","Деян 9:26-30"],[27,"Пётр исцеляет Энея в Лидде","Деян 9:32-35"],[28,"Пётр воскрешает Тавифу в Иоппии","Деян 9:36-43"],[29,"Корнилий видит ангела и посылает за Петром","Деян 10:1-8"],[30,"Пётр видит полотно с животными в Иоппии","Деян 10:9-23"],[31,"Пётр крестит Корнилия и его домашних","Деян 10:23-48"],[32,"Пётр объясняет в Иерусалиме крещение язычников","Деян 11:1-18"],[33,"В Антиохии возникает община из проповеди рассеянных верующих","Деян 11:19-21"],[34,"Варнава прибывает из Иерусалима в Антиохию","Деян 11:22-24"],[35,"Ирод казнит Иакова, брата Иоанна","Деян 12:1-2"],[36,"Ангел освобождает Петра из темницы","Деян 12:3-19"],[37,"Варнава приводит Савла из Тарса в Антиохию","Деян 11:25-26"],[38,"Ирод Агриппа I умирает в Кесарии","Деян 12:20-23"],[39,"Ученики собирают помощь для Иудеи после пророчества Агава","Деян 11:27-30"],[40,"Варнава и Савл возвращаются из Иерусалима с Иоанном Марком","Деян 12:25"],[41,"Варнава и Савл отправляются из Антиохии на служение","Деян 13:1-3"],[42,"Варнава и Савл проповедуют в Саламине на Кипре","Деян 13:4-5"],[43,"Елима слепнет, а Сергий Павел уверовал на Кипре","Деян 13:6-12"],[44,"Иоанн Марк оставляет спутников в Пергии","Деян 13:13"],[45,"Павел проповедует в синагоге Антиохии Писидийской","Деян 13:14-52"],[46,"Павел и Варнава проповедуют в Иконии","Деян 14:1-7"],[47,"Павел исцеляет хромого в Листре","Деян 14:8-20"],[48,"Павел и Варнава проповедуют в Дервии","Деян 14:20-21"],[49,"Павел и Варнава поставляют пресвитеров на обратном пути","Деян 14:21-26"],[50,"Павел и Варнава отчитываются перед общиной в Антиохии","Деян 14:27-28"],[51,"В Антиохии возникает спор об обрезании язычников","Деян 15:1-5"],[52,"Иерусалимский собор обсуждает принятие язычников","Деян 15:6-21"],[53,"Письмо собора передают общине в Антиохии","Деян 15:22-35"],[54,"Павел и Варнава расходятся из-за спора о Марке","Деян 15:36-41"],[55,"Павел берёт Тимофея в спутники в Листре","Деян 16:1-5"],[56,"Павел проходит Фригию и Галатию и приходит в Троаду","Деян 16:6-8"],[57,"Павлу снится македонянин, зовущий на помощь","Деян 16:9-10"],[58,"Павел и спутники прибывают морем в Филиппы","Деян 16:11-12"],[59,"Лидия и её домашние крестятся близ Филипп","Деян 16:13-15"],[60,"Павла и Силу заключают в темницу в Филиппах","Деян 16:16-24"],[61,"После землетрясения крестятся темничный страж и его домашние","Деян 16:25-40"],[62,"Павел проповедует в Фессалонике три субботы","Деян 17:1-9"],[63,"Клавдий изгоняет иудеев из Рима","Деян 18:2"],[64,"Верийцы ежедневно исследуют Писания после проповеди Павла","Деян 17:10-15"],[65,"Павел говорит о неведомом Боге на Ареопаге в Афинах","Деян 17:16-34"],[66,"Павел встречает Акилу и Прискиллу в Коринфе","Деян 18:1-4"],[67,"Господь является Павлу ночью в Коринфе","Деян 18:9-11"],[68,"Крисп и его домашние уверуют в Коринфе","Деян 18:5-8"],[69,"Павел возвращается во второй раз в Антиохию","Деян 18:18-22"],[70,"Павел начинает третье путешествие через Галатию и Фригию","Деян 18:23"],[71,"Прискилла и Акила наставляют Аполлоса в Ефесе","Деян 18:24-28"],[72,"Галлион отказывается судить Павла в Коринфе","Деян 18:12-17"],[73,"Сосфена избивают перед судилищем Галлиона","Деян 18:17"],[74,"Павел отплывает из Кенхрей после пострижения волос","Деян 18:18"],[75,"Павел кратко посещает Ефес и оставляет там Акилу и Прискиллу","Деян 18:19-21"],[76,"Двенадцать учеников Иоанна крестятся во имя Иисуса в Ефесе","Деян 19:1-7"],[77,"Павел учит в училище Тиранна в Ефесе","Деян 19:8-10"],[78,"Сыны Скевы терпят неудачу при изгнании беса в Ефесе","Деян 19:11-20"],[79,"Павел решает идти через Македонию и Ахаию в Иерусалим","Деян 19:21-22"],[80,"Димитрий поднимает мятеж против Павла в Ефесе","Деян 19:23-41"],[81,"Павел уходит из Ефеса в Македонию","Деян 20:1-2"],[82,"Павел проводит три месяца в Елладе","Деян 20:3-4"],[83,"Павел и спутники плывут из Филипп в Троаду","Деян 20:5-6"],[84,"Евтих падает из окна во время речи Павла в Троаде","Деян 20:7-12"],[85,"Павел идёт из Асса в Милит","Деян 20:13-16"],[86,"Павел прощается с ефесскими пресвитерами в Милите","Деян 20:17-38"],[87,"Павел и спутники останавливаются в Тире","Деян 21:1-6"],[88,"Агав предсказывает узы Павла в Кесарии","Деян 21:7-14"],[89,"Павел прибывает в Иерусалим к Пятидесятнице","Деян 21:15-17"],[90,"Павел встречается с Иаковом и пресвитерами","Деян 21:18-26"],[91,"Павла хватают в Иерусалимском храме","Деян 21:27-36"],[92,"Павел обращается к народу на еврейском языке","Деян 21:37-40"],[93,"Павел объявляет о римском гражданстве перед бичеванием","Деян 22:22-29"],[94,"Павел предстаёт перед синедрионом в Иерусалиме","Деян 23:1-10"],[95,"Племянник Павла раскрывает заговор, и Павла отправляют в Кесарию","Деян 23:11-33"],[96,"Павла содержат под стражей в претории Ирода в Кесарии","Деян 23:34-35"],[97,"Феликс выслушивает обвинения против Павла","Деян 24:1-22"],[98,"Феликс и Друзилла беседуют с Павлом о вере","Деян 24:23-26"],[99,"Через два года Феста назначают вместо Феликса","Деян 24:27"],[100,"Фест посещает Иерусалим после вступления в должность","Деян 25:1-6"],[101,"Павел требует суда кесаря перед Фестом","Деян 25:7-12"],[102,"Агриппа и Вереника прибывают к Фесту в Кесарию","Деян 25:13-22"],[103,"Павел говорит перед Агриппой и Вереникой","Деян 26:1-32"],[104,"Павел отплывает из Кесарии в Рим с сотником Юлием","Деян 27:1-2"],[105,"Павел плывёт вдоль побережья до Хороших Пристаней","Деян 27:3-8"],[106,"Корабль Павла попадает в бурю после осеннего поста","Деян 27:9-20"],[107,"После двух недель бури Павел ободряет людей на корабле","Деян 27:21-38"],[108,"Кораблекрушение у берегов Мальты","Деян 27:39-44"],[109,"Павел исцеляет отца Публия на Мальте","Деян 28:1-10"],[110,"Павел прибывает в Рим через Путеолы","Деян 28:11-16"],[111,"Павел беседует с римскими иудеями","Деян 28:17-28"],[112,"Павел два года проповедует под стражей в Риме","Деян 28:29-31"]]]
@@ -275,6 +289,8 @@ const names=['Друзья','Победа','Свет'], colors=['#0f766e','#1d5f
 const packs=['Жизнь Христа','Деяния апостолов']
 const dialog=$('dialog')
 let mode=0,pack=0,count=3,limit=5,seconds=30,g,last=performance.now()
+const feedback={visual:true,sound:true}
+let audioContext=null,playing=null,feedbackTimer=0
 const btn=(action,text,cls='',title='',disabled=false)=>`<button data-act="${action}" class="${cls}" ${title?'title="'+title+'" aria-label="'+title+'"':''} ${disabled?'disabled':''}>${text}</button>`
 const tool=(a,k,t)=>btn(a,icon(k),'icon',t)
 const opts=(arr,v)=>arr.map(([k,t])=>`<option value="${k}" ${v===k?'selected':''}>${t}</option>`).join('')
@@ -286,7 +302,7 @@ function shuffle(a){
 }
 // Приблизительные и пересекающиеся эпизоды не сравниваются в одном задании.
 const groups=[
- [[3,4],[5,6,7,13],[9,48],[13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34],[25,26,27,28,29,30,31,32,33,34],[35,36,37,38,39,40,41,42,43,44,45,46]],
+ [[3,4],[5,6,7,13],[9,48],[13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34],[35,36,37,38,39,40,41,42,43,44,45,46]],
  [[11,12],[13,14],[19,20,21,23,24],[33,34,35,36,37,38,39,40],[54,55,56,57,58,59,60,61,62,63,64,65,66,67,68],[69,70,71,72,73,74,75],[96,97,98,99],[105,106,107]]
 ]
 const rank=id=>pack?({23:18.3,24:18.6}[id]??id):id
@@ -295,15 +311,16 @@ function compatible(ids){
  return !groups[pack].some(group=>ids.filter(id=>group.includes(id)).length>1)
 }
 function sample(ids,n){
- for(let attempt=0;attempt<500;attempt++){
+ for(let attempt=0;attempt<12;attempt++){
    let chosen=[]
    for(let id of shuffle(ids)){
      if(compatible([...chosen,id]))chosen.push(id)
      if(chosen.length===n)return chosen
    }
  }
- throw Error('Недостаточно совместимых событий')
+ return shuffle(reserve).slice(0,n)
 }
+let reserve=[]
 const answerPoints=[5,10,15,20,30]
 const speedEnabled=[true,true,false,true,false]
 const teamNames=names.slice()
@@ -316,16 +333,17 @@ function resetTimer(){
  last=performance.now()
 }
 function question(continueStreak=false){
+ clearFeedbackVisual()
  let ids=shuffle(data[pack].map(e=>e[0]))
- let first=g.turn===1&&!continueStreak&&!g.replay
  g.transition=0;g.elapsed=0;g.stage='ask';g.choice=[];g.result=null;g.bonus=false
  if(mode===0){
-   let a=first?(pack?[4,21,52,60,108]:[5,22,35,47,49]):sample(ids,5)
-   g.target=a.splice(first?2:0,1)[0];g.cards=ordered(a)
+   let a=sample(ids,5)
+   g.target=a.shift();g.cards=ordered(a)
  }else if(mode===1){
    if(!g.cards||g.cards.length>=6){g.cards=ordered(sample(ids,2));g.owners={}}
    g.target=ids.find(x=>!g.cards.includes(x)&&compatible([...g.cards,x]))
    if(g.target===undefined){g.cards=ordered(sample(ids,2));g.owners={};g.target=ids.find(x=>!g.cards.includes(x)&&compatible([...g.cards,x]))}
+   if(g.target===undefined){g.cards=ordered(reserve.slice(0,2));g.target=reserve[2]}
  }else if(mode===2){
    g.cards=sample(ids,4)
    if(g.cards.every((x,i)=>!i||rank(x)>rank(g.cards[i-1])))g.cards.reverse()
@@ -335,8 +353,8 @@ function question(continueStreak=false){
    g.cards=continueStreak?[g.cards[1],pair[0]]:sample(pair,2)
    g.used.push(...g.cards)
  }else{
-   ids=sample(ids,6);g.cards=ordered(ids.slice(0,5))
-   let i=ids[5]%5,j=shuffle([0,1,2,3,4].filter(x=>Math.abs(x-i)>1))[0]
+   g.cards=ordered(sample(ids,5))
+   let i=Math.floor(Math.random()*5),j=shuffle([0,1,2,3,4].filter(x=>Math.abs(x-i)>1))[0]
    g.target=g.cards.splice(i,1)[0];g.cards.splice(j,0,g.target)
  }
  resetTimer();render();window.scrollTo(0,0)
@@ -347,6 +365,73 @@ const brief=['Вставьте событие между четырьмя дру
 const brand=`<div class="brand"><b>C</b><div class="wide">Circle</div><span>Таймлайн</span></div>`
 const scoring='До 10 с включительно +3, до 18 с +2, до 26 с +1. Позже или без таймера — только основные очки.'
 const speed=ms=>ms<=10000?3:ms<=18000?2:ms<=26000?1:0
+function feedbackOptions(){
+ return `<section class="feedbackOptions"><strong>Сигналы результата</strong>
+ <label><input type="checkbox" data-feedback="visual" ${feedback.visual?'checked':''}>Визуальные эффекты</label>
+ <label><input type="checkbox" data-feedback="sound" ${feedback.sound?'checked':''}>Звуковые сигналы</label>
+ <div class="controls">${btn('previewGood','Проверить верный ответ')}${btn('previewBad','Проверить ошибку')}</div>
+ <small>Звук звучит на устройстве оператора. На некоторых устройствах сначала нажмите кнопку проверки.</small>
+ <small id="audioStatus" role="status"></small></section>`
+}
+function unlockAudio(){
+ try{
+   const Audio=window.AudioContext||window.webkitAudioContext
+   if(!Audio)return false
+   if(!audioContext)audioContext=new Audio()
+   if(audioContext.state==='suspended')audioContext.resume().catch(()=>{})
+   return true
+ }catch{return false}
+}
+function playSignal(ok){
+ if(!feedback.sound)return
+ if(!unlockAudio()){
+   if($('#audioStatus'))$('#audioStatus').textContent='Звук недоступен в этом браузере.'
+   return
+ }
+ try{
+   if(playing){playing.gain.value=0;playing.disconnect()}
+   const ctx=audioContext,master=ctx.createGain()
+   master.gain.value=0.16;master.connect(ctx.destination);playing=master
+   // Короткие синтезированные сигналы без внешних аудиофайлов.
+   const notes=ok?[[0,523,0.22],[0.23,659,0.22],[0.46,784,0.3],[0.8,1047,1.05]]:
+     [[0,392,0.35],[0.4,349,0.35],[0.8,294,0.4],[1.25,262,0.8]]
+   const start=ctx.currentTime+0.03
+   notes.forEach(([offset,hz,duration])=>{
+     const t=start+offset
+     ;(ok?[1,2,3]:[1,2]).forEach((harmonic,i)=>{
+       const osc=ctx.createOscillator(),gain=ctx.createGain()
+       osc.type=ok?'triangle':'sine';osc.frequency.value=hz*harmonic
+       gain.gain.setValueAtTime(0,t)
+       gain.gain.linearRampToValueAtTime([0.75,0.2,0.08][i],t+0.035)
+       gain.gain.exponentialRampToValueAtTime(0.001,t+duration)
+       osc.connect(gain);gain.connect(master);osc.start(t);osc.stop(t+duration+0.02)
+     })
+   })
+   setTimeout(()=>{master.disconnect();if(playing===master)playing=null},2300)
+ }catch{if($('#audioStatus'))$('#audioStatus').textContent='Не удалось воспроизвести звук.'}
+}
+function clearFeedbackVisual(){
+ clearTimeout(feedbackTimer)
+ $('#celebration').innerHTML=''
+ document.querySelectorAll('.feedbackGood,.feedbackBad').forEach(el=>el.classList.remove('feedbackGood','feedbackBad'))
+}
+function showFeedback(ok){
+ clearFeedbackVisual()
+ const layer=$('#celebration'),article=dialog.open?dialog:$('article')
+ if(feedback.visual){
+   if(article)article.classList.add(ok?'feedbackGood':'feedbackBad')
+   if(ok&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+     for(let i=0;i<42;i++){
+       const piece=document.createElement('i')
+       piece.className='confettiPiece'
+       piece.style.cssText='left:'+Math.random()*100+'%;background:'+['#0f766e','#f5a524','#4385d9','#82b8ad'][i%4]+';--drift:'+(Math.random()*180-90)+'px;animation-delay:'+Math.random()*0.35+'s'
+       layer.appendChild(piece)
+     }
+   }
+   feedbackTimer=setTimeout(clearFeedbackVisual,2300)
+ }
+ playSignal(ok)
+}
 function timedBonus(){return !!g.duration&&speedEnabled[mode]}
 function credit(base){
  const ms=g.elapsed+g.duration*1000-g.left
@@ -364,6 +449,7 @@ function receipt(){
 }
 const lastQuestion=()=>number===amounts[mode]
 function setup(){
+ clearFeedbackVisual()
  g=null
  $('#head').innerHTML=brand+'<small>Новая игра</small>'
  $('main').className='setup'
@@ -376,6 +462,7 @@ function setup(){
  <label>Предел ошибок<select id="life">${opts([[1,1],[3,3],[5,5],[0,'Без выбывания']],limit)}</select></label></div>
  <div class="teamfields"><strong>Названия команд</strong>${marks.map((mark,i)=>`<label style="color:${colors[i]}">${icon(mark)}<input data-team="${i}" maxlength="20" placeholder="Команда ${i+1}" aria-label="Команда ${i+1}" autocomplete="off"></label>`).join('')}<small id="nameError" class="bad" role="alert"></small></div>
  <label>Время на ответ<select id="sec">${opts([[0,'Без таймера'],...[10,15,30,45,60].map(x=>[x,x+' с'])],seconds)}</select></label>
+ ${feedbackOptions()}
  <section><strong>${icon('Timer')} Очки за скорость</strong><div class="tiers">${[10,18,26].map((x,i)=>`<div>до ${x} с<b>+${3-i}</b></div>`).join('')}</div><p>После 26 секунд и без таймера дополнительных очков нет.</p></section>
  <div id="summary" aria-live="polite"></div>${btn('start','Начать игру '+icon('ArrowRight'),'main')}</article></div>`
  teamNames.forEach((value,i)=>$('[data-team="'+i+'"]').value=value)
@@ -417,6 +504,11 @@ function summary(){
  $('[data-act=start]').disabled=!valid||!!error
 }
 document.addEventListener('input',e=>{
+ if(e.target.matches('[data-feedback]')){
+   feedback[e.target.dataset.feedback]=e.target.checked
+   if(!feedback.visual)clearFeedbackVisual()
+   if(!feedback.sound&&playing){playing.disconnect();playing=null}
+ }
  if(e.target.matches('[data-team]'))summary()
  if(e.target.matches('[data-speed]'))speedEnabled[e.target.dataset.speed]=e.target.checked
  if(e.target.matches('[data-size]')){amounts[e.target.dataset.size]=e.target.valueAsNumber;summary()}
@@ -424,6 +516,7 @@ document.addEventListener('input',e=>{
 function configure(a){
  if(a==='start'){
    if($('[data-act=start]').disabled)return
+   if(feedback.sound)unlockAudio()
    pack=+$('#dataset').value;count=+$('#count').value;limit=+$('#life').value;seconds=+$('#sec').value
    document.querySelectorAll('[data-team]').forEach((field,i)=>{
      if(i<count)teamNames[i]=cleanName(field.value)
@@ -443,6 +536,13 @@ function configure(a){
  drawPlan()
 }
 function start(){
+ // Независимые события подходят к любой линии и дают резерв для всей серии.
+ reserve=shuffle(data[pack].map(e=>e[0]).filter(id=>!groups[pack].some(group=>group.includes(id))))
+ if(reserve.length<6){
+   setup()
+   $('#nameError').textContent='Недостаточно совместимых событий. Выберите другой набор.'
+   return
+ }
  $('main').className=''
  $('main').innerHTML='<nav class="progress" aria-label="Ход игры"></nav><div id="teams"></div><article></article><div class="hint"></div>'
  block=0;number=1;mode=plan[0]
@@ -450,7 +550,7 @@ function start(){
  question()
 }
 function next(){
- if(g.over)return setup()
+ if(g.over)return
  if(!g.result.transferred)advanceTeam()
  if(lastQuestion()){mode=plan[++block];number=1;g.cards=null;g.target=null}
  else number++
@@ -465,13 +565,13 @@ function winners(){
 function event(id,cls='',n=0,tag=''){
  const e=data[pack].find(x=>x[0]===id)
  let body=`<div class="label">${e[1]}</div>`+(tag?`<b class="ribbon">${tag}</b>`:'')
- return n?btn(n,body+`<span class="num">${n}</span>`,'event '+cls):`<div class="event ${cls}">${body}</div>`
+ return n?btn(n,body+`<span class="num">${n}</span>`,'event '+cls,'',mode===4&&g.choice.length>0):`<div class="event ${cls}">${body}</div>`
 }
 function line(){
  return `<div class="line" style="--n:${g.cards.length}">`+g.cards.map((id,i)=>
  `<div style="display:contents;--i:${i}">${slot(i)}<div class="dot"></div>${event(id,'',0,mode===1?names[g.owners[id]]||'':'')}</div>`).join('')+slot(g.cards.length)+'</div>'
 }
-function slot(i){return btn(i+1,i+1,'slot '+(g.choice[0]===i+1?'selected':''),'Позиция '+(i+1)).replace('<button','<button style="--i:'+i+'"')}
+function slot(i){return btn(i+1,i+1,'slot '+(g.choice[0]===i+1?'selected':''),'Позиция '+(i+1),g.choice.length>0).replace('<button','<button style="--i:'+i+'"')}
 function list(ids,pick=false,highlight=null){
  return `<div class="list ${ids.length===2?'duo':''}" style="--n:${ids.length}">`+ids.map((x,i)=>{
  let pos=g.choice.indexOf(i+1)
@@ -490,8 +590,12 @@ function board(){
      h+='<h2>'+winners()+'</h2>'+actions(btn('restart','Сыграть ещё','main')+btn('setup','Изменить программу'))
    }else if(lastQuestion()){
      h+='<p>Далее · '+modes[plan[block+1]]+' · через <span id="delay">'+Math.ceil(g.transition/1000)+'</span> с</p>'+actions(btn('next','Начать следующий блок','main')+btn('pause','Пауза'))
-   }else h+=actions(r.transferred?btn('next','Начать ход команды «'+names[g.player]+'»','main'):next)
-   hint=keys(['Enter','Продолжить'])
+   }else if(!r.ok){
+     let incoming=g.player
+     if(!r.transferred){do{incoming=(incoming+1)%count}while(!g.teams[incoming].life)}
+     h+=actions(btn('next','Ход команды «'+names[incoming]+'» '+icon('ArrowRight'),'main'))
+   }else h+=actions(next)
+   hint=g.over?'':keys(['Enter','Продолжить'])
  }else if(g.stage==='continueSeries'){
    h=`<h1 class="good">Верно!</h1>${receipt()}<p>Верных ответов подряд · ${g.streak} из 5</p>`+list(g.cards,false,ordered(g.cards)[0])+
    `<p class="earned">За следующий верный ответ +${answerPoints[g.streak]}${timedBonus()?' и до +3 за скорость':''}</p>`+
@@ -515,6 +619,7 @@ function board(){
      if(order)h+='<div class="row chain">'+g.cards.map((_,i)=>`<b class="${g.choice[i]?'filled':''}">${g.choice[i]||'?'}</b>`).join(' → ')+'</div>'
    }
    let ready=g.choice.length===(order?4:1)
+   if(ready&&!order)h+='<p>Для смены ответа нажмите «Отмена».</p>'
    h+=actions((g.choice.length?btn('undo',icon('Undo2')+(order?'Назад':'Отмена')):'')+btn('confirm',icon('Check')+'Подтвердить'+(ready&&!order?' · '+g.choice[0]:''),'main','',!ready))
    hint=keys(['1–'+(g.cards.length+Number(insert)),insert?'Позиция':'Карточка'],['Enter','Подтвердить'],[order?'Backspace':'Esc','Отменить'])
  }
@@ -580,7 +685,7 @@ function finish(ok,points,reason='Неверно'){
    advanceTeam()
    g.result.transferred=true
  }
- g.stage='done';g.running=false;render();window.scrollTo(0,0)
+ g.stage='done';g.running=false;render();showFeedback(ok);window.scrollTo(0,0)
 }
 function confirmChoice(){
  if(g.choice.length!==(mode===2?4:1))return
@@ -589,11 +694,12 @@ function confirmChoice(){
  if(mode===4&&!g.bonus){
    if(g.cards[n-1]!==g.target)return finish(false,0)
    g.elapsed=g.duration*1000-g.left;g.teams[g.player].score+=10;g.bonus=true;g.cards.splice(n-1,1);g.choice=[]
-   resetTimer();render();return
+   resetTimer();render();showFeedback(true);return
  }
  finish(n===1+g.cards.filter(x=>rank(x)<rank(g.target)).length,mode===1?(g.cards.length-1)*5:10)
 }
 function choose(n){
+ if(mode!==2&&g.choice.length)return
  if(!n||n>(mode===3?2:g.cards.length+Number(mode<2||g.bonus)))return
  if(!g.started){g.started=true;last=performance.now()}
  if(mode===3){
@@ -608,10 +714,14 @@ function choose(n){
    g.running=mode===2&&g.choice.length<4
  }
  render()
+ if(mode===3)showFeedback(true)
 }
 function popup(kind){
  let close=tool('close','X','Закрыть'),text='',title=''
- if(kind==='help'){
+ if(kind==='reset'){
+   title='Завершить игру?'
+   text='<p>Счёт и текущий ход будут потеряны. Настройки сохранятся.</p>'+actions(btn('close','Продолжить игру','main')+btn('setup','Завершить и выйти'))
+ }else if(kind==='help'){
    title=modes[mode]
    text=`<p>${rules[mode]}</p><p>${mode===3?'Выберите карточку 1 или 2 цифрой или стрелкой ← или →. Ответ проверяется сразу. После верного ответа 1 передаёт ход, 2 продолжает серию. После ошибки ход сразу переходит следующей команде. Нажмите Enter, чтобы открыть её задание.':'Цифры выбирают ответ, Enter подтверждает. Backspace убирает последний выбор, Esc очищает весь ответ.'}</p>
    <p>Пробел ставит игру на паузу. Enter после проверки открывает следующий вопрос. Блоки сменяются автоматически через 5 секунд.</p>
@@ -621,13 +731,19 @@ function popup(kind){
    title='Пауза';text=actions(btn('close',icon('Play')+'Продолжить','main'))
  }else{
    title='Программа игры'
-   text='<p>'+packs[pack]+'</p>'+plan.map((m,i)=>'<p>'+(i+1)+'. '+modes[m]+' · '+amounts[m]+'</p>').join('')+'<p>Возврат к настройкам завершит текущую партию и сбросит счёт.</p>'+actions(btn('close','Продолжить','main')+btn('setup','К настройкам'))
+   text='<p>'+packs[pack]+'</p>'+plan.map((m,i)=>'<p>'+(i+1)+'. '+modes[m]+' · '+amounts[m]+'</p>').join('')+feedbackOptions()+'<p>Возврат к настройкам завершит текущую партию и сбросит счёт.</p>'+actions(btn('close','Продолжить','main')+btn('reset','К настройкам'))
  }
+ document.body.appendChild($('#celebration'))
  dialog.innerHTML=`<div class="row"><h2>${title}</h2>${close}</div>`+text
- dialog.dataset.kind=kind;dialog.showModal()
+ dialog.dataset.kind=kind;dialog.appendChild($('#celebration'));if(!dialog.open)dialog.showModal()
+ else dialog.querySelector('button').focus()
 }
 function act(a){
+ if(a==='previewGood'||a==='previewBad'){
+   showFeedback(a==='previewGood');return
+ }
  if(dialog.open){
+   if(a==='reset')return popup('reset')
    if(a==='setup'){dialog.close();setup()}
    if(a==='close')dialog.close()
    return
@@ -640,7 +756,7 @@ function act(a){
  if(a==='restart')return start()
  if(a==='setup')return setup()
  if(g.stage==='done'){
-   if(a==='next')return next()
+   if(a==='next'&&!g.over)return next()
    return
  }
  if(g.stage==='continueSeries'){
@@ -656,8 +772,13 @@ function act(a){
    g.running=g.started;render()
  }
 }
-document.addEventListener('click',e=>{let b=e.target.closest('button');if(b&&!b.disabled)act(b.dataset.act)})
-dialog.onclose=()=>last=performance.now()
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button')
+ if(!b||b.disabled)return
+ if(e.detail>1&&g&&['next','confirm','start','restart'].includes(b.dataset.act))return
+ act(b.dataset.act)
+})
+dialog.onclose=()=>{if(dialog.open)return;last=performance.now();clearFeedbackVisual();document.body.appendChild($('#celebration'))}
 document.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
  let k=e.key
@@ -665,7 +786,7 @@ document.addEventListener('keydown',e=>{
    if(dialog.dataset.kind==='pause'&&[' ','Enter'].includes(k)){e.preventDefault();act('close')}
    return
  }
- if(!g){if(k==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();configure('start')}return}
+ if(!g){if(k==='Enter'&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox'){e.preventDefault();configure('start')}return}
  if(e.target.tagName==='SELECT'&&['ArrowDown','ArrowUp','Enter',' '].includes(k))return
  if(k==='Enter'&&e.target.matches('button:focus-visible'))return
  const comparing=mode===3&&g.stage==='ask'
@@ -673,6 +794,12 @@ document.addEventListener('keydown',e=>{
 
  if(/^[1-9]$/.test(k))a=k
  if(a){e.preventDefault();act(a)}
+})
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&g&&!g.over&&!dialog.open){
+   tick()
+   if(!g.over)popup('pause')
+ }
 })
 setup();setInterval(tick,100)
 </script></body></html>
