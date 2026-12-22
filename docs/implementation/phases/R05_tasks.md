@@ -46,32 +46,32 @@
 
 Каталог и маршрут. Smoke none отключает только отдельную остановку драйвера. Все строки UI обязательны для обоих агентов.
 
-- [ ] R05-T7 · T3 · Валидировать запросы и проекцию DTO · PRD: [P §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [data §1.3](../contracts/timeline_data.md) · Spec: [data §1.4](../specs/timeline_data.md)
+- [x] R05-T7 · T3 · Валидировать запросы и проекцию DTO · PRD: [P §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [data §1.3](../contracts/timeline_data.md) · Spec: [data §1.4](../specs/timeline_data.md)
       Files: `games/timeline/validators/catalog{,.test}.ts`
       Acceptance: Лишние поля и неверная версия отклонены, DTO не содержит исходный JSON.
       Paths: H [P-H] · N [P-N] · S [P-S]
       Tests: [P §1.1](../specs/timeline_acceptance.md)
 
-- [ ] R05-T8 · T3 · Реализовать серверное чтение с фильтром публикации · PRD: [P §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [data §1.3](../contracts/timeline_data.md) · Spec: [data §1.4](../specs/timeline_data.md)
+- [x] R05-T8 · T3 · Реализовать серверное чтение с фильтром публикации · PRD: [P §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [data §1.3](../contracts/timeline_data.md) · Spec: [data §1.4](../specs/timeline_data.md)
       Files: `games/timeline/server/catalog.server.ts`, `games/timeline/server/catalog.test.ts`
       Acceptance: Список и деталь исключают черновики, локаль выбирается для набора целиком, ошибки преобразованы в коды.
       Paths: H [P-H] · N [P-N] · S [P-S]
       Tests: [P §1.1](../specs/timeline_acceptance.md)
 
-- [ ] R05-T9 · T3 · Подключить два публичных Server Actions · PRD: [P §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [data §1.3](../contracts/timeline_data.md) · Spec: [data §1.4](../specs/timeline_data.md)
+- [x] R05-T9 · T3 · Подключить два публичных Server Actions · PRD: [P §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [data §1.3](../contracts/timeline_data.md) · Spec: [data §1.4](../specs/timeline_data.md)
       Files: `games/timeline/server/actions/list-datasets.ts`, `games/timeline/server/actions/get-dataset.ts`, `games/timeline/server/actions/catalog.test.ts`
       Acceptance: Гость получает разрешённый срез, запрос снятой версии даёт NOT_AVAILABLE, обработка исключений не раскрывает детали.
       Paths: H [P-H] · N [P-N] · S [P-S]
       Tests: [P §1.1](../specs/timeline_acceptance.md)
 
-- [ ] R05-T10 · T1 · Добавить manifest, страницу и регистрацию · PRD: [P §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [data §1.3](../contracts/timeline_data.md) · Spec: [data §1.4](../specs/timeline_data.md)
+- [x] R05-T10 · T1 · Добавить manifest, страницу и регистрацию · PRD: [P §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [data §1.3](../contracts/timeline_data.md) · Spec: [data §1.4](../specs/timeline_data.md)
       Files: `games/timeline/manifest.ts`, `games/timeline/manifest-data.ts`, `games/timeline/page.tsx`, `games/registry.ts`, `games/registry.test.ts`, `app/[game]/page.test.ts`
       Acceptance: Ожидания slug обновлены в обоих тестах, / и /timeline открываются, /alphabet и неизвестный slug без регрессии.
       Paths: H [P-H] · N [P-N] · S [P-S]
       Tests: [P §1.1](../specs/timeline_acceptance.md)
       UI: /timeline · roles: public · widths: 360,768,1280 · каталог, маршрут и возврат
 
-- [ ] R05-T11 · T1 · Показать выбор набора в оболочке · PRD: [P §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [data §1.3](../contracts/timeline_data.md) · Spec: [data §1.4](../specs/timeline_data.md)
+- [x] R05-T11 · T1 · Показать выбор набора в оболочке · PRD: [P §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [data §1.3](../contracts/timeline_data.md) · Spec: [data §1.4](../specs/timeline_data.md)
       Files: `games/timeline/TimelineClient.tsx`, `games/timeline/components/DatasetPicker.tsx`, `games/timeline/i18n/{ru,en}.ts`, `games/timeline/page.tsx`
       Acceptance: Список, число событий, EN fallback, пустое состояние и повтор чтения доступны гостю, тексты только из словарей.
       Paths: H [P-H] · N [P-N] · S [P-S]

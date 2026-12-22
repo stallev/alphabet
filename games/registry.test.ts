@@ -167,7 +167,7 @@ describe("sortGameManifests", () => {
 describe("listGames on GAME_ENTRIES", () => {
   it("passes assertValidRegistry on the real registry", () => {
     expect(() => assertValidRegistry(GAME_ENTRIES)).not.toThrow();
-    expect(listGames().map((m) => m.slug)).toEqual(["alphabet"]);
+    expect(listGames().map((m) => m.slug)).toEqual(["alphabet", "timeline"]);
   });
 
   it("does not expose the _template slug", () => {

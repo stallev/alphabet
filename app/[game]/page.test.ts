@@ -30,11 +30,17 @@ describe("app/[game]/page route segment config", () => {
 
 describe("app/[game]/page generateStaticParams", () => {
   it("returns registry slugs including alphabet", () => {
-    expect(generateStaticParams()).toEqual([{ game: "alphabet" }]);
+    expect(generateStaticParams()).toEqual([{ game: "alphabet" }, { game: "timeline" }]);
   });
 
   it("alphabet is active and has loadPage", () => {
     const entry = getGameEntry("alphabet");
+    expect(entry?.manifest.status).toBe("active");
+    expect(entry?.loadPage).toBeTypeOf("function");
+  });
+
+  it("timeline is active and has loadPage", () => {
+    const entry = getGameEntry("timeline");
     expect(entry?.manifest.status).toBe("active");
     expect(entry?.loadPage).toBeTypeOf("function");
   });
