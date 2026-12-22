@@ -1,7 +1,0 @@
-{
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
-  "buildCommand": "node -e \"require('node:fs').accessSync('docs/design/prototype/tiimeline/index.html')\"",
-  "installCommand": "",
-  "outputDirectory": "docs/design/prototype/tiimeline"
-}
