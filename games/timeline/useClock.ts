@@ -72,18 +72,20 @@ export function reduceClock(
     return { state: next, command: null };
   }
   if (event.stage === 'ask') return { state: next, command: 'TICK' };
+  // Переход между блоками отсчитывает остаток и открывает следующий блок сам.
+  if (event.stage === 'transition') return { state: next, command: 'TICK' };
   return { state: next, command: null };
 }
 
 export interface UseClockOptions {
-  /** До CU2 карточки вопроса не отрисованы, поэтому OPEN не отправляется. */
-  questionReady: boolean;
+  /** Карточки вопроса отрисованы: OPEN отправляется только после показа. */
+  questionReady?: boolean;
   enabled?: boolean;
 }
 
 export function useClock(
   store: TimelineStore,
-  { questionReady, enabled = true }: UseClockOptions,
+  { questionReady = true, enabled = true }: UseClockOptions = {},
 ): void {
   useEffect(() => {
     if (!enabled) return;

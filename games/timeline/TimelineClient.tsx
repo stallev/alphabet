@@ -8,6 +8,7 @@ import { Lobby } from '@/games/timeline/components/Lobby';
 import type { TimelineDictionary } from '@/games/timeline/i18n/ru';
 import { TIMELINE_MANIFEST } from '@/games/timeline/manifest-data';
 import { createTimelineStore } from '@/games/timeline/store';
+import { useInput } from '@/games/timeline/useInput';
 import type { ListDatasetsResponse } from '@/games/timeline/validators/catalog';
 import type { ActiveLocale } from '@/shared/domain/locale';
 import { GameShell } from '@/shared/game-kit/GameShell';
@@ -24,6 +25,8 @@ export function TimelineClient({ locale, dictionary, initialResult }: TimelineCl
   const [store] = useState(() => createTimelineStore());
   const match = useStore(store, (state) => state.match);
   const dialogPausedRef = useRef(false);
+
+  useInput(store);
 
   const phase: GamePhase = !match
     ? 'lobby'

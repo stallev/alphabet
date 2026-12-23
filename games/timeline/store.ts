@@ -37,6 +37,13 @@ export interface TimelineStoreState {
   tick(at: number): Effects;
   pause(reason: PauseReason, at: number): Effects;
   resume(at: number): Effects;
+  pick(pick: number, at: number): Effects;
+  confirm(at: number): Effects;
+  undo(at: number): Effects;
+  clear(at: number): Effects;
+  continueSeries(at: number): Effects;
+  pass(at: number): Effects;
+  next(at: number): Effects;
   reset(): void;
 }
 
@@ -99,6 +106,38 @@ export function createTimelineStore(
     resume(at) {
       const { match } = get();
       return match ? get().dispatch({ type: 'RESUME', ...actionTarget(match, at) }) : NO_EFFECTS;
+    },
+    pick(pick, at) {
+      const { match } = get();
+      return match
+        ? get().dispatch({ type: 'PICK', pick, ...actionTarget(match, at) })
+        : NO_EFFECTS;
+    },
+    confirm(at) {
+      const { match } = get();
+      return match ? get().dispatch({ type: 'CONFIRM', ...actionTarget(match, at) }) : NO_EFFECTS;
+    },
+    undo(at) {
+      const { match } = get();
+      return match ? get().dispatch({ type: 'UNDO', ...actionTarget(match, at) }) : NO_EFFECTS;
+    },
+    clear(at) {
+      const { match } = get();
+      return match ? get().dispatch({ type: 'CLEAR', ...actionTarget(match, at) }) : NO_EFFECTS;
+    },
+    continueSeries(at) {
+      const { match } = get();
+      return match
+        ? get().dispatch({ type: 'CONTINUE', ...actionTarget(match, at) })
+        : NO_EFFECTS;
+    },
+    pass(at) {
+      const { match } = get();
+      return match ? get().dispatch({ type: 'PASS', ...actionTarget(match, at) }) : NO_EFFECTS;
+    },
+    next(at) {
+      const { match } = get();
+      return match ? get().dispatch({ type: 'NEXT', ...actionTarget(match, at) }) : NO_EFFECTS;
     },
     reset() {
       set({
