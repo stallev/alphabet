@@ -10,6 +10,7 @@ import {
   speedBonus,
 } from './scoring';
 import { activeTeamIndices, nextActiveTeamIndex, resolveWinners } from './teams';
+import { resolvePick } from './resolve';
 import {
   NO_EFFECTS,
   TRANSITION_MS,
@@ -155,10 +156,6 @@ function transferTurn(
     series: 0,
     carryEventId: null,
   };
-}
-
-function isValidPick(pick: number, max: number): boolean {
-  return Number.isInteger(pick) && pick >= 1 && pick <= max;
 }
 
 function activeMsOf(state: State, context: MatchContext): number {
@@ -337,137 +334,57 @@ function handlePick(
   const ticked = tickQuestion(state, action.at);
   if (questionExpired(ticked)) return resolveTimeout(ticked, context, action.at);
   const question = currentQuestion(ticked, context);
+  const resolution = resolvePick(question, {
+    pick: action.pick,
+    stage: ticked.stage,
+    repairStage: ticked.repairStage,
+    choice: ticked.choice,
+    carryEventId: ticked.carryEventId,
+  });
+  if (!resolution.ok) return reject(state);
 
-  switch (question.mode) {
-    case 'compare': {
-      if (!isValidPick(action.pick, 2)) return reject(state);
-      return resolveCompare(ticked, context, action.pick, action.at);
-    }
-    case 'restore': {
-      if (!isValidPick(action.pick, question.events.length)) return reject(state);
-      const picked =
-        ticked.choice?.mode === 'restore' ? ticked.choice.eventIds : [];
-      const eventId = question.events[action.pick - 1];
-      if (picked.includes(eventId)) return reject(state);
-      const eventIds = [...picked, eventId];
-      const choice: Choice = { mode: 'restore', eventIds };
-      if (eventIds.length < question.events.length) {
-        return accept(state, { ...ticked, choice }, context, { kind: 'pick', choice });
-      }
-      const clock = freezeClock(
-        { remainingMs: ticked.remainingMs, startedAt: ticked.clockStartedAt },
-        action.at,
-      );
-      return accept(
-        state,
-        {
-          ...ticked,
-          choice,
-          stage: 'confirm',
-          remainingMs: clock.remainingMs,
-          clockStartedAt: clock.startedAt,
-        },
-        context,
-        { kind: 'pick', choice },
-      );
-    }
-    case 'line': {
-      if (!isValidPick(action.pick, ticked.line.length + 1)) return reject(state);
-      const clock = freezeClock(
-        { remainingMs: ticked.remainingMs, startedAt: ticked.clockStartedAt },
-        action.at,
-      );
-      const choice: Choice = { mode: 'line', position: action.pick };
-      return accept(
-        state,
-        {
-          ...ticked,
-          choice,
-          stage: 'confirm',
-          remainingMs: clock.remainingMs,
-          clockStartedAt: clock.startedAt,
-        },
-        context,
-        { kind: 'pick', choice },
-      );
-    }
-    case 'insert': {
-      if (!isValidPick(action.pick, question.line.length + 1)) return reject(state);
-      const clock = freezeClock(
-        { remainingMs: ticked.remainingMs, startedAt: ticked.clockStartedAt },
-        action.at,
-      );
-      const choice: Choice = { mode: 'insert', position: action.pick };
-      return accept(
-        state,
-        {
-          ...ticked,
-          choice,
-          stage: 'confirm',
-          remainingMs: clock.remainingMs,
-          clockStartedAt: clock.startedAt,
-        },
-        context,
-        { kind: 'pick', choice },
-      );
-    }
-    case 'repair': {
-      if (state.repairStage === 1) {
-        if (!isValidPick(action.pick, question.events.length)) return reject(state);
-        const clock = freezeClock(
-          { remainingMs: ticked.remainingMs, startedAt: ticked.clockStartedAt },
-          action.at,
-        );
-        const choice: Choice = {
-          mode: 'repair',
-          stage: 1,
-          eventId: question.events[action.pick - 1],
-        };
-        return accept(
-          state,
-          {
-            ...ticked,
-            choice,
-            stage: 'confirm',
-            remainingMs: clock.remainingMs,
-            clockStartedAt: clock.startedAt,
-          },
-          context,
-          { kind: 'pick', choice },
-        );
-      }
-      const remainder = repairRemainder(question, context);
-      if (!isValidPick(action.pick, remainder.length + 1)) return reject(state);
-      const clock = freezeClock(
-        { remainingMs: ticked.remainingMs, startedAt: ticked.clockStartedAt },
-        action.at,
-      );
-      const choice: Choice = { mode: 'repair', stage: 2, position: action.pick };
-      return accept(
-        state,
-        {
-          ...ticked,
-          choice,
-          stage: 'confirm',
-          remainingMs: clock.remainingMs,
-          clockStartedAt: clock.startedAt,
-        },
-        context,
-        { kind: 'pick', choice },
-      );
-    }
+  if (question.mode === 'compare') {
+    if (resolution.choice.mode !== 'compare') return reject(state);
+    return resolveCompare(ticked, context, resolution.choice.eventId, action.at);
   }
+  if (!resolution.needsConfirm) {
+    return accept(
+      state,
+      { ...ticked, choice: resolution.choice },
+      context,
+      { kind: 'pick', choice: resolution.choice },
+    );
+  }
+  const clock = freezeClock(
+    { remainingMs: ticked.remainingMs, startedAt: ticked.clockStartedAt },
+    action.at,
+  );
+  return accept(
+    state,
+    {
+      ...ticked,
+      choice: resolution.choice,
+      stage: 'confirm',
+      remainingMs: clock.remainingMs,
+      clockStartedAt: clock.startedAt,
+    },
+    context,
+    { kind: 'pick', choice: resolution.choice },
+  );
 }
 
 function resolveCompare(
   state: State,
   context: MatchContext,
-  pick: number,
+  chosenEventId: string,
   at: number,
 ): ReduceResult {
   const pair = comparePair(state, context);
-  const chosen = pick === 1 ? pair.left : pair.right;
-  const other = pick === 1 ? pair.right : pair.left;
+  if (chosenEventId !== pair.left && chosenEventId !== pair.right) {
+    return reject(state);
+  }
+  const chosen = chosenEventId;
+  const other = chosen === pair.left ? pair.right : pair.left;
   const chosenRank = rankOf(context.dataset, chosen);
   const otherRank = rankOf(context.dataset, other);
   const correct = chosenRank < otherRank;

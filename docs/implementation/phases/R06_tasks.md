@@ -46,37 +46,37 @@
 
 Генератор, решения и проверка плана. Smoke none отключает только отдельную остановку драйвера. Все строки UI обязательны для обоих агентов.
 
-- [ ] R06-T7 · T2 · Создать воспроизводимый выбор и штрафы · PRD: [G §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [engine §1.1](../contracts/timeline_engine.md) · Spec: [generator §1.1](../specs/timeline_generator.md)
+- [x] R06-T7 · T2 · Создать воспроизводимый выбор и штрафы · PRD: [G §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [engine §1.1](../contracts/timeline_engine.md) · Spec: [generator §1.1](../specs/timeline_generator.md)
       Files: `games/timeline/logic/random{,.test}.ts`, `games/timeline/logic/candidates{,.test}.ts`
       Acceptance: seed 0 даёт заданный x, повтор идентичен. Испытать резерв и мягкие штрафы на синтетических примерах.
       Paths: H [G-H] · N [G-N] · S [G-S]
       Tests: [G §1.1](../specs/timeline_acceptance.md)
 
-- [ ] R06-T8 · T2 · Построить обе ветви сравнений · PRD: [G §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [engine §1.2](../contracts/timeline_engine.md) · Spec: [generator §1.2](../specs/timeline_generator.md)
+- [x] R06-T8 · T2 · Построить обе ветви сравнений · PRD: [G §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [engine §1.2](../contracts/timeline_engine.md) · Spec: [generator §1.2](../specs/timeline_generator.md)
       Files: `games/timeline/logic/compare{,.test}.ts`
       Acceptance: Проверить каждое начало серии до пяти пар, carry наследует вторую карточку, PASS открывает fresh.
       Paths: H [G-H] · N [G-N] · S [G-S]
       Tests: [G §1.1](../specs/timeline_acceptance.md)
 
-- [ ] R06-T9 · T2 · Построить линии и независимые вставки · PRD: [G §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [engine §1.3](../contracts/timeline_engine.md) · Spec: [generator §1.2](../specs/timeline_generator.md)
+- [x] R06-T9 · T2 · Построить линии и независимые вставки · PRD: [G §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [engine §1.3](../contracts/timeline_engine.md) · Spec: [generator §1.2](../specs/timeline_generator.md)
       Files: `games/timeline/logic/line{,.test}.ts`
       Acceptance: 10 вопросов → 4+4+2, ошибка сохраняет порядок без владельца, крайние позиции вставки доступны.
       Paths: H [G-H] · N [G-N] · S [G-S]
       Tests: [G §1.1](../specs/timeline_acceptance.md)
 
-- [ ] R06-T10 · T2 · Построить восстановление и исправление · PRD: [G §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [engine §1.3](../contracts/timeline_engine.md) · Spec: [generator §1.2](../specs/timeline_generator.md)
+- [x] R06-T10 · T2 · Построить восстановление и исправление · PRD: [G §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [engine §1.3](../contracts/timeline_engine.md) · Spec: [generator §1.2](../specs/timeline_generator.md)
       Files: `games/timeline/logic/order{,.test}.ts`
       Acceptance: Четвёрка перемешана, для пятёрки перебором доказано одно решение, соседний обмен отвергнут.
       Paths: H [G-H] · N [G-N] · S [G-S]
       Tests: [G §1.1](../specs/timeline_acceptance.md)
 
-- [ ] R06-T11 · T2 · Собрать план и независимый валидатор · PRD: [G §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [engine §1.1](../contracts/timeline_engine.md) · Spec: [generator §1.3](../specs/timeline_generator.md)
+- [x] R06-T11 · T2 · Собрать план и независимый валидатор · PRD: [G §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [engine §1.1](../contracts/timeline_engine.md) · Spec: [generator §1.3](../specs/timeline_generator.md)
       Files: `games/timeline/logic/prepare{,.test}.ts`, `games/timeline/logic/validate-plan{,.test}.ts`
       Acceptance: Неверная последняя ветка отклоняет весь план. Обе коллекции и 495 вопросов завершаются без зависания.
       Paths: H [G-H] · N [G-N] · S [G-S]
       Tests: [G §1.1](../specs/timeline_acceptance.md)
 
-- [ ] R06-T12 · T2 · Подключить проверку ответа к автомату · PRD: [G §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [engine §1.2](../contracts/timeline_engine.md) · Spec: [generator §1.2](../specs/timeline_generator.md)
+- [x] R06-T12 · T2 · Подключить проверку ответа к автомату · PRD: [G §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [engine §1.2](../contracts/timeline_engine.md) · Spec: [generator §1.2](../specs/timeline_generator.md)
       Files: `games/timeline/logic/resolve{,.test}.ts`, `games/timeline/logic/match{,.test}.ts`, `games/timeline/logic/types.ts`
       Acceptance: Пользователь передаёт только выбор. Оба набора проходят пять режимов, включая ошибку, повтор и пограничный тайм-аут.
       Paths: H [G-H] · N [G-N] · S [G-S]

@@ -3,12 +3,18 @@ import { describe, expect, it } from 'vitest';
 import { createMatch, reduce } from './match';
 import type {
   Action,
+  CompareQuestion,
   Config,
   Dataset,
+  InsertQuestion,
+  LineQuestion,
   MatchContext,
+  Mode,
   Plan,
   PlanBlock,
   ReduceResult,
+  RepairQuestion,
+  RestoreQuestion,
   State,
 } from './types';
 
@@ -533,5 +539,240 @@ describe('match · guards', () => {
     expect(late.state).toBe(decision);
     expect(late.effects.accepted).toBe(false);
     expect(decision.teams[0].score).toBe(5);
+  });
+});
+
+const actsDataset: Dataset = { ...dataset, slug: 'acts' };
+
+function rankOfEvent(eventId: string): number {
+  return Number(eventId.slice(1));
+}
+
+function positionIn(line: readonly string[], card: string): number {
+  return line.filter((id) => rankOfEvent(id) < rankOfEvent(card)).length + 1;
+}
+
+const engineBlocks: Record<Mode, PlanBlock> = {
+  compare: compareBlock([
+    ['e1', 'e2'],
+    ['e2', 'e3'],
+  ]),
+  line: lineBlock([
+    { line: ['e1', 'e2'], card: 'e3' },
+    { line: ['e1', 'e2', 'e3'], card: 'e4' },
+  ]),
+  restore: restoreBlock([
+    ['e3', 'e1', 'e4', 'e2'],
+    ['e2', 'e4', 'e1', 'e3'],
+  ]),
+  repair: repairBlock([
+    { events: ['e2', 'e1', 'e4', 'e3', 'e5'], target: 'e4' },
+    { events: ['e1', 'e2', 'e3', 'e4', 'e5'], target: 'e2' },
+  ]),
+  insert: insertBlock([
+    { line: ['e1', 'e2', 'e3', 'e4'], card: 'e5' },
+    { line: ['e2', 'e3', 'e4', 'e5'], card: 'e1' },
+  ]),
+};
+
+const engineDatasets: Array<[string, Dataset]> = [
+  ['jesus', dataset],
+  ['acts', actsDataset],
+];
+const ENGINE_MODES: Mode[] = ['compare', 'line', 'restore', 'repair', 'insert'];
+
+function engineStart(
+  mode: Mode,
+  gameDataset: Dataset,
+  seconds: Config['seconds'],
+  count = 2,
+): { state: State; context: MatchContext } {
+  const config = makeConfig({
+    slug: gameDataset.slug,
+    seconds,
+    blocks: [{ mode, count, speed: seconds !== null }],
+  });
+  const plan = makePlan([
+    { mode, questions: engineBlocks[mode].questions.slice(0, count) },
+  ]);
+  const context: MatchContext = { config, dataset: gameDataset, plan };
+  const state = createMatch(
+    config,
+    gameDataset,
+    plan,
+    `match-${gameDataset.slug}-${mode}-${count}`,
+  );
+  return { state, context };
+}
+
+describe('match · five modes on both collections', () => {
+  it('plays every mode correctly and rejects a repeated action', () => {
+    for (const [, gameDataset] of engineDatasets) {
+      for (const mode of ENGINE_MODES) {
+        const { state, context } = engineStart(mode, gameDataset, null);
+        const block = context.plan.blocks[0];
+        let current = apply(state, context, { type: 'OPEN', at: 0 });
+        switch (mode) {
+          case 'compare': {
+            const question = block.questions[0] as CompareQuestion;
+            const pick = rankOfEvent(question.left) < rankOfEvent(question.right) ? 1 : 2;
+            current = apply(current, context, { type: 'PICK', pick, at: 0 });
+            const rejected = doAction(current, context, { type: 'PICK', pick, at: 0 });
+            expect(rejected.state).toBe(current);
+            expect(current.stage).toBe('decision');
+            break;
+          }
+          case 'line': {
+            const question = block.questions[0] as LineQuestion;
+            const pick = positionIn(question.line, question.card);
+            current = apply(current, context, { type: 'PICK', pick, at: 0 });
+            const rejected = doAction(current, context, { type: 'PICK', pick, at: 0 });
+            expect(rejected.state).toBe(current);
+            current = apply(current, context, { type: 'CONFIRM', at: 0 });
+            break;
+          }
+          case 'insert': {
+            const question = block.questions[0] as InsertQuestion;
+            const pick = positionIn(question.line, question.card);
+            current = apply(current, context, { type: 'PICK', pick, at: 0 });
+            const rejected = doAction(current, context, { type: 'PICK', pick, at: 0 });
+            expect(rejected.state).toBe(current);
+            current = apply(current, context, { type: 'CONFIRM', at: 0 });
+            break;
+          }
+          case 'restore': {
+            const question = block.questions[0] as RestoreQuestion;
+            const order = [...question.events].sort(
+              (left, right) => rankOfEvent(left) - rankOfEvent(right),
+            );
+            const firstPick = question.events.indexOf(order[0]) + 1;
+            current = apply(current, context, { type: 'PICK', pick: firstPick, at: 0 });
+            const rejected = doAction(current, context, {
+              type: 'PICK',
+              pick: firstPick,
+              at: 0,
+            });
+            expect(rejected.state).toBe(current);
+            for (const eventId of order.slice(1)) {
+              current = apply(current, context, {
+                type: 'PICK',
+                pick: question.events.indexOf(eventId) + 1,
+                at: 0,
+              });
+            }
+            current = apply(current, context, { type: 'CONFIRM', at: 0 });
+            break;
+          }
+          case 'repair': {
+            const question = block.questions[0] as RepairQuestion;
+            const pick = question.events.indexOf(question.target) + 1;
+            current = apply(current, context, { type: 'PICK', pick, at: 0 });
+            const rejected = doAction(current, context, { type: 'PICK', pick, at: 0 });
+            expect(rejected.state).toBe(current);
+            current = apply(current, context, { type: 'CONFIRM', at: 0 });
+            expect(current.stage).toBe('ready');
+            current = apply(current, context, { type: 'OPEN', at: 0 });
+            const remainder = question.events.filter((id) => id !== question.target);
+            current = apply(current, context, {
+              type: 'PICK',
+              pick: positionIn(remainder, question.target),
+              at: 0,
+            });
+            current = apply(current, context, { type: 'CONFIRM', at: 0 });
+            break;
+          }
+        }
+        expect(current.lastResult?.reason, `${gameDataset.slug} ${mode}`).toBe('correct');
+        expect(current.teams.some((team) => team.score > 0)).toBe(true);
+      }
+    }
+  });
+
+  it('counts one error in every mode', () => {
+    for (const [, gameDataset] of engineDatasets) {
+      for (const mode of ENGINE_MODES) {
+        const { state, context } = engineStart(mode, gameDataset, null);
+        const block = context.plan.blocks[0];
+        let current = apply(state, context, { type: 'OPEN', at: 0 });
+        switch (mode) {
+          case 'compare': {
+            const question = block.questions[0] as CompareQuestion;
+            const wrong = rankOfEvent(question.left) < rankOfEvent(question.right) ? 2 : 1;
+            current = apply(current, context, { type: 'PICK', pick: wrong, at: 0 });
+            break;
+          }
+          case 'line': {
+            const question = block.questions[0] as LineQuestion;
+            const correct = positionIn(question.line, question.card);
+            current = apply(current, context, {
+              type: 'PICK',
+              pick: correct === 1 ? 2 : 1,
+              at: 0,
+            });
+            current = apply(current, context, { type: 'CONFIRM', at: 0 });
+            break;
+          }
+          case 'insert': {
+            const question = block.questions[0] as InsertQuestion;
+            const correct = positionIn(question.line, question.card);
+            current = apply(current, context, {
+              type: 'PICK',
+              pick: correct === 1 ? 2 : 1,
+              at: 0,
+            });
+            current = apply(current, context, { type: 'CONFIRM', at: 0 });
+            break;
+          }
+          case 'restore': {
+            const question = block.questions[0] as RestoreQuestion;
+            const reversed = [...question.events].sort(
+              (left, right) => rankOfEvent(right) - rankOfEvent(left),
+            );
+            for (const eventId of reversed) {
+              current = apply(current, context, {
+                type: 'PICK',
+                pick: question.events.indexOf(eventId) + 1,
+                at: 0,
+              });
+            }
+            current = apply(current, context, { type: 'CONFIRM', at: 0 });
+            break;
+          }
+          case 'repair': {
+            const question = block.questions[0] as RepairQuestion;
+            const targetIndex = question.events.indexOf(question.target);
+            current = apply(current, context, {
+              type: 'PICK',
+              pick: targetIndex === 0 ? 2 : 1,
+              at: 0,
+            });
+            current = apply(current, context, { type: 'CONFIRM', at: 0 });
+            break;
+          }
+        }
+        expect(current.lastResult?.reason, `${gameDataset.slug} ${mode}`).toBe('wrong');
+        expect(
+          current.teams.reduce((sum, team) => sum + team.errors, 0),
+          `${gameDataset.slug} ${mode}`,
+        ).toBe(1);
+      }
+    }
+  });
+
+  it('times out exactly at the limit in every mode', () => {
+    for (const [, gameDataset] of engineDatasets) {
+      for (const mode of ENGINE_MODES) {
+        const { state, context } = engineStart(mode, gameDataset, 10, 1);
+        let current = apply(state, context, { type: 'OPEN', at: 0 });
+        current = apply(current, context, { type: 'TICK', at: 9_999 });
+        expect(current.remainingMs, `${gameDataset.slug} ${mode}`).toBe(1);
+        current = apply(current, context, { type: 'PICK', pick: 1, at: 10_000 });
+        expect(current.lastResult?.reason, `${gameDataset.slug} ${mode}`).toBe('timeout');
+        expect(
+          current.teams.reduce((sum, team) => sum + team.errors, 0),
+          `${gameDataset.slug} ${mode}`,
+        ).toBe(1);
+      }
+    }
   });
 });

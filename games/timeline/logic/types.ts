@@ -181,6 +181,22 @@ export interface PauseState {
   reason: PauseReason;
 }
 
+/**
+ * Ввод пользователя: только номер выбора. Данные вопроса и линии берутся
+ * из контракта партии, а не из действия.
+ */
+export interface PickInput {
+  pick: number;
+  stage: Stage;
+  repairStage: 1 | 2;
+  choice: Choice | null;
+  carryEventId: string | null;
+}
+
+export type PickResolution =
+  | { ok: true; choice: Choice; needsConfirm: boolean }
+  | { ok: false };
+
 export type LogKind =
   | 'open'
   | 'pick'
