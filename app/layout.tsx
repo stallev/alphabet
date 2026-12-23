@@ -17,9 +17,6 @@ export const metadata: Metadata = {
   robots: SITE.indexable
     ? { index: true, follow: true }
     : { index: false, follow: false },
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     type: "website",
     siteName: SITE.name,
