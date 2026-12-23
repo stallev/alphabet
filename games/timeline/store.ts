@@ -1,6 +1,7 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
 import { createMatch, reduce } from './logic/match';
+import { isPreparationError, prepare } from './logic/prepare';
 import {
   NO_EFFECTS,
   type Action,
@@ -23,6 +24,17 @@ import {
 
 export type TimelineStatus = 'lobby' | 'playing' | 'finished';
 
+/** Предупреждение о сохранении: игра продолжается в памяти, §1.3 клиента. */
+export type StorageNotice = 'unavailable' | 'invalid';
+
+export interface RestoreMatchInput {
+  config: Config;
+  effects: EffectsPreferences;
+  dataset: Dataset;
+  plan: Plan;
+  match: State;
+}
+
 export interface TimelineStoreState {
   config: Config | null;
   effects: EffectsPreferences;
@@ -30,7 +42,12 @@ export interface TimelineStoreState {
   plan: Plan | null;
   match: State | null;
   status: TimelineStatus;
+  storageNotice: StorageNotice | null;
   startMatch(input: StartMatchInput): void;
+  restoreMatch(input: RestoreMatchInput): void;
+  /** Новая партия той же программы с новым seed; при отказе финал сохраняется. */
+  rematch(seed: number, matchId: string): boolean;
+  setStorageNotice(notice: StorageNotice | null): void;
   dispatch(action: Action): Effects;
   setEffects(patch: Partial<EffectsPreferences>): void;
   open(at: number): Effects;
@@ -65,6 +82,7 @@ export function createTimelineStore(
     plan: null,
     match: null,
     status: 'lobby',
+    storageNotice: null,
     startMatch(input) {
       set({
         config: input.config,
@@ -72,7 +90,42 @@ export function createTimelineStore(
         plan: input.plan,
         match: createMatch(input.config, input.dataset, input.plan, input.matchId),
         status: 'playing',
+        storageNotice: null,
       });
+    },
+    restoreMatch(input) {
+      set({
+        config: input.config,
+        effects: input.effects,
+        dataset: input.dataset,
+        plan: input.plan,
+        // Служебные revision и отметки времени создаются заново, §1.3 клиента.
+        match: {
+          ...input.match,
+          revision: 0,
+          clockStartedAt: null,
+          transitionStartedAt: null,
+          paused: { reason: 'restore' },
+        },
+        status: 'playing',
+        storageNotice: null,
+      });
+    },
+    rematch(seed, matchId) {
+      const { config, dataset } = get();
+      if (!config || !dataset) return false;
+      const plan = prepare(config, dataset, seed);
+      if (isPreparationError(plan)) return false;
+      set({
+        plan,
+        match: createMatch(config, dataset, plan, matchId),
+        status: 'playing',
+        storageNotice: null,
+      });
+      return true;
+    },
+    setStorageNotice(notice) {
+      set({ storageNotice: notice });
     },
     dispatch(action) {
       const { config, dataset, plan, match } = get();

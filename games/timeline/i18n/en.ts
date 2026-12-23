@@ -95,6 +95,9 @@ export const en: TimelineDictionary = {
     noTimer: 'No timer',
     visuals: 'Visual effects',
     sound: 'Sound signals',
+    testEffects: 'Test signals',
+    testCorrect: 'Correct answer',
+    testWrong: 'Error',
   },
   preparation: {
     loading: 'Preparing questions…',
@@ -163,12 +166,60 @@ export const en: TimelineDictionary = {
     choice: 'Your answer: {choice}',
     none: 'no answer',
     breakdown: 'For the answer +{base} · for speed +{bonus} · total +{total}',
+    reference: 'Scripture: {references}',
+    baseLabel: 'For the answer',
+    base: '+{points}',
+    bonusLabel: 'For speed',
+    bonus: '+{points}',
+    totalLabel: 'Credited',
+    total: '+{points}',
     error: 'Error +1',
     firstStage: 'First stage +{points}',
     nextTeam: 'Turn of “{team}”',
     position: 'position {n}',
     order: 'order {sequence}',
     event: '“{title}”',
+  },
+  modeRules: {
+    compare:
+      'Pick the event that happened earlier. A correct answer keeps the series going; the fifth answer closes it.',
+    line: 'Insert the new event into the shared line at the right position. Inserting into two, three, four or five cards scores 5, 10, 15 or 20.',
+    restore: 'Put the four events from earliest to latest and confirm. The correct sequence scores 30.',
+    repair:
+      'Find the event that breaks the order and put it back. The first stage scores 10, the correct insertion another 10.',
+    insert:
+      'Pick a position for the event among four ordered ones. A correct insertion scores 10.',
+  },
+  rules: {
+    speedOn: 'Speed bonus is on: a quick correct answer adds up to three points.',
+    speedOff: 'Speed bonus is off in this block.',
+    costHeading: 'Answer values',
+    cost:
+      'Earlier or later: 5, 10, 15, 20 and 30 per series. Shared history and Find your place: 5 × (line length before the answer − 1). Restore the story: 30. Broken chronology: 10 + 10.',
+    keysHeading: 'Keys',
+    keys:
+      '1–5 · pick · Enter · confirm or next · Backspace · undo · Esc · clear · Space · pause · ? · rules',
+    winHeading: 'Winning and errors',
+    win:
+      'The team with the best score after the last block wins; equal scores mean a tie. When one team is left, it wins immediately.',
+    limit: 'Error limit: {count}.',
+    limitNone: 'No elimination for errors.',
+    timer: 'Answer time: {count} s.',
+    noTimer: 'No timer.',
+  },
+  programDialog: {
+    open: 'Program and signals',
+    title: 'Game program',
+    block: 'Block {n} · {mode}',
+    questions: 'Questions: {count}',
+    speed: 'speed',
+    noSpeed: 'no speed',
+    teams: 'Teams: {teams}',
+    close: 'Continue the game',
+    toSettings: 'Back to settings',
+    exitTitle: 'Leave the match?',
+    exitBody: 'The match will be reset and its save removed.',
+    exitConfirm: 'Finish and exit',
   },
   transition: {
     title: 'Next block · {mode}',
@@ -181,6 +232,21 @@ export const en: TimelineDictionary = {
     tie: 'Tie · {teams}',
     lastTeam: 'One team left',
     table: 'Final score',
+    rematch: 'Play again',
+    changeProgram: 'Change the program',
+  },
+  storage: {
+    unavailable:
+      'Saving is unavailable: the match cannot be restored after a reload. The game continues.',
+    invalid: 'The save was damaged and removed. Start the match again.',
+  },
+  resume: {
+    title: 'Continue the match?',
+    dataset: 'Set: {dataset}',
+    progress: 'Block {block} of {blocks} · question {question} of {total} · {mode}',
+    hint: 'The match opens paused. Time away is not deducted.',
+    continue: 'Continue the game',
+    restart: 'Start over',
   },
   controls: {
     confirm: 'Confirm',

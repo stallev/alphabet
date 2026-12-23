@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import {
   MODES,
+  TRANSITION_MS,
   type Config,
   type Dataset,
   type EffectsPreferences,
@@ -221,6 +222,8 @@ export const snapshotStateSchema = z.strictObject({
     .nullable(),
   winners: z.array(z.number().int().nonnegative()).nullable(),
   finishedReason: z.enum(['score', 'last-team']).nullable(),
+  /** Активное время после последней записи журнала, применяется в конце replay. */
+  elapsedSinceActionMs: z.number().nonnegative(),
 });
 
 export const effectsPreferencesSchema = z.strictObject({
@@ -285,8 +288,37 @@ export type SnapshotParseResult =
       issues?: string[];
     };
 
+function activeMsOf(
+  state: State,
+  limitMs: number | null,
+): number {
+  if (state.stage === 'transition') {
+    return Math.max(0, TRANSITION_MS - (state.transitionRemainingMs ?? TRANSITION_MS));
+  }
+  if (limitMs === null || state.remainingMs === null) return 0;
+  return Math.max(0, limitMs - state.remainingMs);
+}
+
+/**
+ * Активное время после последней записи журнала. Для записи из другого
+ * вопроса журнала отсчёт начинается заново, §1.3 клиента.
+ */
+export function elapsedSinceAction(
+  state: State,
+  limitMs: number | null,
+): number {
+  const last = state.log[state.log.length - 1];
+  const active = activeMsOf(state, limitMs);
+  if (!last) return active;
+  const sameSegment =
+    last.blockIndex === state.blockIndex &&
+    last.questionIndex === state.questionIndex &&
+    (state.stage === 'transition' ? last.phase === 'transition' : last.phase === 'question');
+  return sameSegment ? Math.max(0, active - last.activeMs) : active;
+}
+
 /** Проекция живого состояния: отметки монотонного времени в снимок не входят. */
-export function toSnapshotState(state: State): SnapshotState {
+export function toSnapshotState(state: State, limitMs: number | null = null): SnapshotState {
   if (state.stage === 'finished') {
     throw new Error('timeline: finished match is not restorable');
   }
@@ -316,6 +348,7 @@ export function toSnapshotState(state: State): SnapshotState {
     paused: state.paused,
     winners: state.winners,
     finishedReason: state.finishedReason,
+    elapsedSinceActionMs: elapsedSinceAction(state, limitMs),
   };
 }
 
@@ -336,7 +369,10 @@ export function createSnapshot(input: CreateSnapshotInput): Snapshot {
     effects: input.effects,
     dataset: input.dataset,
     plan: input.plan,
-    state: toSnapshotState(input.state),
+    state: toSnapshotState(
+      input.state,
+      input.config.seconds === null ? null : input.config.seconds * 1000,
+    ),
   };
 }
 

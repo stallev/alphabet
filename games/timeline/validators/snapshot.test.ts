@@ -84,6 +84,24 @@ describe('snapshot', () => {
     }
   });
 
+  it('records the active time after the last journal entry', () => {
+    const context = { config, dataset, plan };
+    const ticked = reduce(
+      openState(),
+      { type: 'TICK', at: 2_500, matchId: 'match-1', revision: 1 },
+      context,
+    ).state;
+    const snapshot = createSnapshot({
+      matchId: 'match-1',
+      config,
+      effects: { sound: true, visuals: true },
+      dataset,
+      plan,
+      state: ticked,
+    });
+    expect(snapshot.state.elapsedSinceActionMs).toBe(2_500);
+  });
+
   it('refuses to project a finished match', () => {
     expect(() => toSnapshotState({ ...openState(), stage: 'finished' })).toThrow();
   });

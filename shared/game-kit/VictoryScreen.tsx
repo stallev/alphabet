@@ -12,9 +12,24 @@ export interface VictoryScreenProps {
   ranking: ScoreTeam[];
   onPlayAgain: () => void;
   onExit?: () => void;
+  /** Встроенный вариант без fixed overlay: экран живёт внутри игры. */
+  embedded?: boolean;
+  /** Управление конфетти из игры; по умолчанию включено. */
+  confetti?: boolean;
+  /** Локализованные подписи действий; без них используются тексты kit. */
+  playAgainLabel?: string;
+  exitLabel?: string;
 }
 
-export function VictoryScreen({ ranking, onPlayAgain, onExit }: VictoryScreenProps) {
+export function VictoryScreen({
+  ranking,
+  onPlayAgain,
+  onExit,
+  embedded = false,
+  confetti = true,
+  playAgainLabel,
+  exitLabel,
+}: VictoryScreenProps) {
   const t = useT();
   const ranked = rankTeams(ranking);
   const topRank = ranked[0]?.rank ?? 1;
@@ -22,9 +37,20 @@ export function VictoryScreen({ ranking, onPlayAgain, onExit }: VictoryScreenPro
   const isTie = winners.length > 1;
 
   return (
-    <div className="fixed inset-0 z-modal flex items-center justify-center bg-fg/80 p-4">
-      <Confetti />
-      <div className="relative z-10 w-full max-w-lg rounded-card border border-border bg-surface p-8 shadow-card">
+    <div
+      className={cn(
+        embedded
+          ? 'relative w-full overflow-hidden rounded-card border border-border bg-surface p-5 shadow-card md:p-8'
+          : 'fixed inset-0 z-modal flex items-center justify-center bg-fg/80 p-4',
+      )}
+    >
+      {confetti ? <Confetti /> : null}
+      <div
+        className={cn(
+          'relative z-10 flex w-full flex-col',
+          embedded ? '' : 'max-w-lg rounded-card border border-border bg-surface p-8 shadow-card',
+        )}
+      >
         <h2 className="text-center text-3xl font-extrabold text-fg">
           {isTie ? t.gameKit.victory.tieTitle : t.gameKit.victory.title}
         </h2>
@@ -58,11 +84,11 @@ export function VictoryScreen({ ranking, onPlayAgain, onExit }: VictoryScreenPro
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           <Button className="flex-1" size="lg" onClick={onPlayAgain}>
-            {t.gameKit.playAgain}
+            {playAgainLabel ?? t.gameKit.playAgain}
           </Button>
           {onExit ? (
             <Button className="flex-1" size="lg" variant="secondary" onClick={onExit}>
-              {t.gameKit.exit}
+              {exitLabel ?? t.gameKit.exit}
             </Button>
           ) : null}
         </div>

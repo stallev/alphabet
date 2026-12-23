@@ -6,41 +6,41 @@
 
 Завершение и восстановление. Smoke none отключает только отдельную остановку драйвера. Все строки UI обязательны для обоих агентов.
 
-- [ ] R08-T1 · T1 · Детализировать разбор и переходы · PRD: [F §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [engine §1.2](../contracts/timeline_engine.md) · Spec: [ui §1.3](../specs/timeline_ui.md)
+- [x] R08-T1 · T1 · Детализировать разбор и переходы · PRD: [F §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [engine §1.2](../contracts/timeline_engine.md) · Spec: [ui §1.3](../specs/timeline_ui.md)
       Files: `games/timeline/components/Result.tsx`, `games/timeline/components/Board.tsx`, `games/timeline/i18n/{ru,en}.ts`
       Acceptance: Видны ссылка, выбор, база, бонус, автор, имя следующей команды. Автопереход и NEXT не дублируются.
       Paths: H [F-H] · N [F-N] · S [F-S]
       Tests: [F §1.1](../specs/timeline_acceptance.md)
       UI: /timeline · roles: public · widths: 360,768,1280 · разбор, серия и переход
 
-- [ ] R08-T2 · T1 · Оформить правила, программу и сброс · PRD: [F §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [client §1.4](../contracts/timeline_client.md) · Spec: [ui §1.3](../specs/timeline_ui.md)
+- [x] R08-T2 · T1 · Оформить правила, программу и сброс · PRD: [F §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [client §1.4](../contracts/timeline_client.md) · Spec: [ui §1.3](../specs/timeline_ui.md)
       Files: `games/timeline/components/Dialogs.tsx`, `games/timeline/TimelineClient.tsx`, `games/timeline/store.ts`, `games/timeline/i18n/{ru,en}.ts`
       Acceptance: Закрытие вложенного диалога восстанавливает паузу, подтверждённый сброс очищает партию.
       Paths: H [F-H] · N [F-N] · S [F-S]
       Tests: [F §1.1](../specs/timeline_acceptance.md)
       UI: /timeline · roles: public · widths: 360,768,1280 · диалоги и выход
 
-- [ ] R08-T3 · T1 · Настроить сигналы отдельно · PRD: [F §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [client §1.1](../contracts/timeline_client.md) · Spec: [ui §1.3](../specs/timeline_ui.md)
+- [x] R08-T3 · T1 · Настроить сигналы отдельно · PRD: [F §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [client §1.1](../contracts/timeline_client.md) · Spec: [ui §1.3](../specs/timeline_ui.md)
       Files: `games/timeline/components/Feedback.tsx`, `games/timeline/useFeedback.ts`, `games/timeline/components/Options.tsx`, `games/timeline/components/Dialogs.tsx`, `games/timeline/TimelineClient.tsx`, `games/timeline/i18n/{ru,en}.ts`
       Acceptance: Оба теста эффектов работают, выключение и reduced motion соблюдены, без Web Audio игра идёт.
       Paths: H [F-H] · N [F-N] · S [F-S]
       Tests: [F §1.1](../specs/timeline_acceptance.md)
       UI: /timeline · roles: public · widths: 360,768,1280 · проверка эффектов и ответ
 
-- [ ] R08-T4 · T1 · Добавить встроенный финал и реванш · PRD: [F §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [client §1.4](../contracts/timeline_client.md) · Spec: [ui §1.4](../specs/timeline_ui.md)
+- [x] R08-T4 · T1 · Добавить встроенный финал и реванш · PRD: [F §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [client §1.4](../contracts/timeline_client.md) · Spec: [ui §1.4](../specs/timeline_ui.md)
       Files: `shared/game-kit/VictoryScreen.tsx`, `docs/implementation/contracts/game_kit_contract.md`, `games/timeline/components/Final.tsx`, `games/timeline/TimelineClient.tsx`, `games/timeline/store.ts`, `games/timeline/i18n/{ru,en}.ts`
       Acceptance: Ничья и досрочная победа оставляют разбор, Enter его не закрывает, реванш обнуляет счёт с новым seed.
       Paths: H [F-H] · N [F-N] · S [F-S]
       Tests: [F §1.1](../specs/timeline_acceptance.md)
       UI: /timeline · roles: public · widths: 360,768,1280 · финал /timeline и /alphabet
 
-- [ ] R08-T5 · T1 · Проверять и восстанавливать снимок · PRD: [F §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [client §1.3](../contracts/timeline_client.md) · Spec: [ui §1.3](../specs/timeline_ui.md)
+- [x] R08-T5 · T1 · Проверять и восстанавливать снимок · PRD: [F §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [client §1.3](../contracts/timeline_client.md) · Spec: [ui §1.3](../specs/timeline_ui.md)
       Files: `games/timeline/logic/replay{,.test}.ts`, `games/timeline/validators/snapshot{,.test}.ts`, `games/timeline/storage{,.test}.ts`
       Acceptance: Идентичный replay без сигналов, изменённый счёт отвергнут, исключения storage и повреждение обработаны.
       Paths: H [F-H] · N [F-N] · S [F-S]
       Tests: [F §1.1](../specs/timeline_acceptance.md)
 
-- [ ] R08-T6 · T1 · Подключить F5 и очистку · PRD: [F §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [client §1.3](../contracts/timeline_client.md) · Spec: [ui §1.3](../specs/timeline_ui.md)
+- [x] R08-T6 · T1 · Подключить F5 и очистку · PRD: [F §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [client §1.3](../contracts/timeline_client.md) · Spec: [ui §1.3](../specs/timeline_ui.md)
       Files: `games/timeline/components/Resume.tsx`, `games/timeline/useCheckpoint.ts`, `games/timeline/TimelineClient.tsx`, `games/timeline/store.ts`, `games/timeline/i18n/{ru,en}.ts`
       Acceptance: Восстановление на паузе во всех пяти состояниях F-H, сброс удаляет ключ, реванш сохраняет имена.
       Paths: H [F-H] · N [F-N] · S [F-S]
