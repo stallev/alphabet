@@ -51,33 +51,33 @@
 
 Приёмка релиза. Smoke none отключает только отдельную остановку драйвера. Все строки UI обязательны для обоих агентов.
 
-- [ ] R08-T7 · T1 · Зафиксировать эталонные партии · PRD: [Q §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [engine §1.3](../contracts/timeline_engine.md) · Spec: [acceptance §1.2](../specs/timeline_acceptance.md)
+- [x] R08-T7 · T1 · Зафиксировать эталонные партии · PRD: [Q §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [engine §1.3](../contracts/timeline_engine.md) · Spec: [acceptance §1.2](../specs/timeline_acceptance.md)
       Files: `games/timeline/logic/golden.test.ts`
       Acceptance: Все примеры §1.2 проходят с точными значениями и очередью на каждом шаге.
       Paths: H [Q-H] · N [Q-N] · S [Q-S]
       Tests: [Q §1.1](../specs/timeline_acceptance.md)
 
-- [ ] R08-T8 · T1 · Провести массовый прогон · PRD: [Q §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [engine §1.1](../contracts/timeline_engine.md) · Spec: [acceptance §1.3](../specs/timeline_acceptance.md)
+- [x] R08-T8 · T1 · Провести массовый прогон · PRD: [Q §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [engine §1.1](../contracts/timeline_engine.md) · Spec: [acceptance §1.3](../specs/timeline_acceptance.md)
       Files: `games/timeline/logic/generator-stress.test.ts`
       Acceptance: 2000 программ и два максимума, отчёт с seed и распределением, ноль нарушений. Длинный прогон включать явно через TIMELINE_STRESS=1.
       Paths: H [Q-H] · N [Q-N] · S [Q-S]
       Tests: [Q §1.1](../specs/timeline_acceptance.md)
 
-- [ ] R08-T9 · T2 · Проверить отказоустойчивость и локализацию · PRD: [Q §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [client §1.3](../contracts/timeline_client.md) · Spec: [acceptance §1.1](../specs/timeline_acceptance.md)
+- [x] R08-T9 · T2 · Проверить отказоустойчивость и локализацию · PRD: [Q §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [client §1.3](../contracts/timeline_client.md) · Spec: [acceptance §1.1](../specs/timeline_acceptance.md)
       Files: `games/timeline/storage.test.ts`, `games/timeline/store.test.ts`, `games/timeline/i18n/parity.test.ts`
       Acceptance: Тесты структуры словарей, повреждения снимка, квоты и повтора действий пройдены. Проследить игру без сети после OPEN.
       Paths: H [Q-H] · N [Q-N] · S [Q-S]
       Tests: [Q §1.1](../specs/timeline_acceptance.md)
       UI: /timeline · roles: public · widths: 320,360,390,768,1024,1280,1440,1920 · RU/EN и offline
 
-- [ ] R08-T10 · T2 · Провести визуальную приёмку и регрессию · PRD: [Q §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [client §1.1](../contracts/timeline_client.md) · Spec: [acceptance §1.3](../specs/timeline_acceptance.md)
+- [x] R08-T10 · T2 · Провести визуальную приёмку и регрессию · PRD: [Q §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [client §1.1](../contracts/timeline_client.md) · Spec: [acceptance §1.3](../specs/timeline_acceptance.md)
       Files: `docs/games/timeline/release-check.md`, `games/timeline/components/**`, `games/timeline/logic/**`, `games/timeline/i18n/**`, `games/timeline/store{,.test}.ts`, `games/timeline/use*.ts`, `games/timeline/TimelineClient.tsx`, `games/timeline/storage{,.test}.ts`
       Acceptance: Разрешены только исправления воспроизведённых дефектов приёмки с регрессионным тестом. Протокол по всем экранам и ширинам, каталог и Alphabet, клавиатура, контраст, без открытых блокеров.
       Paths: H [Q-H] · N [Q-N] · S [Q-S]
       Tests: [Q §1.1](../specs/timeline_acceptance.md)
       UI: /timeline · roles: public · widths: 320,360,390,768,1024,1280,1440,1920 · матрица §1.3, / и /alphabet
 
-- [ ] R08-T11 · T2 · Сверить документацию с выпуском · PRD: [Q §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [client §1.4](../contracts/timeline_client.md) · Spec: [acceptance §1.1](../specs/timeline_acceptance.md)
+- [x] R08-T11 · T2 · Сверить документацию с выпуском · PRD: [Q §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [client §1.4](../contracts/timeline_client.md) · Spec: [acceptance §1.1](../specs/timeline_acceptance.md)
       Files: `docs/games/timeline.md`, `docs/games/timeline/user-flows.md`, `docs/games/timeline/release-check.md`, `docs/README.md`
       Acceptance: Статус и фактические границы отражены, все требования связаны с доказательствами, ссылки и encoding проходят.
       Paths: H [Q-H] · N [Q-N] · S [Q-S]

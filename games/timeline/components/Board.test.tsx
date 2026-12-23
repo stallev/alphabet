@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
 /**
@@ -27,7 +29,7 @@ import { ru as portalRu } from '@/shared/i18n/dictionaries/ru';
 import { GameI18nProvider } from '@/shared/i18n/GameI18nProvider';
 import { I18nProvider } from '@/shared/i18n/I18nProvider';
 
-import { Board } from './Board';
+import { Board, SCOREBOARD_BADGE_CONTRAST_CLASS } from './Board';
 import { ru } from '../i18n/ru';
 import type { Config, Dataset, Plan } from '../logic/types';
 import { createTimelineStore } from '../store';
@@ -79,6 +81,29 @@ function textOf(node: unknown): string {
   return '';
 }
 
+/** Значение семантического токена из общей таблицы стилей. */
+function token(name: string): string {
+  const css = readFileSync(path.join(process.cwd(), 'shared/styles/tokens.css'), 'utf8');
+  const match = css.match(new RegExp(`--color-${name}:\\s*(#[0-9a-fA-F]{6})`));
+  if (!match) throw new Error(`token ${name} is missing`);
+  return match[1];
+}
+
+/** Контраст WCAG двух цветов #rrggbb. */
+function contrast(first: string, second: string): number {
+  const luminance = (hex: string) => {
+    const channels = [1, 3, 5].map(
+      (offset) => parseInt(hex.slice(offset, offset + 2), 16) / 255,
+    );
+    const [r, g, b] = channels.map((value) =>
+      value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4,
+    );
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const [lighter, darker] = [luminance(first), luminance(second)].sort((a, b) => b - a);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
 describe('Board transition', () => {
   it('renders a single early-transition button that calls next', () => {
     const store = createTimelineStore();
@@ -101,6 +126,8 @@ describe('Board transition', () => {
 
     expect(html).toContain(ru.transition.title.split('{')[0].trim());
     expect(html).toContain(ru.controls.next);
+    expect(html).toContain('bg-danger/10');
+    expect(html).toContain('text-danger-fg');
     const nextButtons = captured.filter((props) =>
       textOf(props.children).includes(ru.controls.next),
     );
@@ -109,5 +136,16 @@ describe('Board transition', () => {
     nextButtons[0]?.onClick?.();
     expect(store.getState().match?.blockIndex).toBe(1);
     expect(store.getState().match?.stage).toBe('ready');
+  });
+});
+
+describe('Board error badge contrast', () => {
+  it('keeps the shared badge override at WCAG AA', () => {
+    expect(SCOREBOARD_BADGE_CONTRAST_CLASS).toContain(
+      "[&_span[class*='bg-danger/10']]",
+    );
+    expect(SCOREBOARD_BADGE_CONTRAST_CLASS).toContain('text-danger-fg');
+    // Метка ошибок на активной карточке: сплошной danger и danger-fg.
+    expect(contrast(token('danger'), token('danger-fg'))).toBeGreaterThanOrEqual(4.5);
   });
 });

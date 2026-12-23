@@ -81,6 +81,15 @@ function selectedPositionOf(choice: Choice | null): number | null {
   return null;
 }
 
+/**
+ * Контраст метки ошибок: shared/game-kit/ScoreBoard рисует text-danger на
+ * bg-danger/10 поверх bg-accent (2.69:1 при 13.5 px). Общий kit вне Files
+ * этого CU, поэтому пара цветов переопределяется только вокруг табло
+ * Timeline: сплошной danger и danger-fg дают 5.49:1.
+ */
+export const SCOREBOARD_BADGE_CONTRAST_CLASS =
+  "[&_span[class*='bg-danger/10']]:bg-danger [&_span[class*='bg-danger/10']]:text-danger-fg";
+
 export function Board({ store, onRematch, onChangeProgram }: BoardProps) {
   const t = useGameT<TimelineDictionary>();
   const match = useStore(store, (state) => state.match);
@@ -204,16 +213,18 @@ export function Board({ store, onRematch, onChangeProgram }: BoardProps) {
         ) : null}
       </div>
 
-      <ScoreBoard
-        teams={teams}
-        activeTeamId={finished ? undefined : String(match.teamIndex)}
-        modeLabel={t.modes[mode]}
-        paused={paused}
-        pauseLabel={t.clock.pause}
-        resumeLabel={t.clock.resume}
-        errorsLabel={t.board.errors}
-        eliminatedLabel={t.board.eliminated}
-      />
+      <div className={SCOREBOARD_BADGE_CONTRAST_CLASS}>
+        <ScoreBoard
+          teams={teams}
+          activeTeamId={finished ? undefined : String(match.teamIndex)}
+          modeLabel={t.modes[mode]}
+          paused={paused}
+          pauseLabel={t.clock.pause}
+          resumeLabel={t.clock.resume}
+          errorsLabel={t.board.errors}
+          eliminatedLabel={t.board.eliminated}
+        />
+      </div>
 
       <div className="flex flex-col gap-4 px-4">
         {!finished ? (

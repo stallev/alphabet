@@ -72,4 +72,29 @@ describe('createTimelineStore', () => {
     expect(first.getState().match).toBeNull();
     expect(first.getState().config).toBeNull();
   });
+
+  it('ignores a repeated or stale action without crediting twice', () => {
+    const store = createTimelineStore();
+    store.getState().startMatch({ config, dataset, plan, matchId: 'first' });
+
+    const open: Action = { type: 'OPEN', at: 0, matchId: 'first', revision: 0 };
+    expect(store.getState().dispatch(open).accepted).toBe(true);
+    expect(store.getState().dispatch(open).accepted).toBe(false);
+    expect(store.getState().match?.stage).toBe('ask');
+
+    const pick: Action = {
+      type: 'PICK',
+      pick: 1,
+      at: 0,
+      matchId: 'first',
+      revision: store.getState().match?.revision ?? -1,
+    };
+    expect(store.getState().dispatch(pick).accepted).toBe(true);
+    const score = store.getState().match?.teams[0].score;
+    expect(score).toBe(5);
+
+    expect(store.getState().dispatch(pick).accepted).toBe(false);
+    expect(store.getState().match?.teams[0].score).toBe(score);
+    expect(store.getState().match?.history).toHaveLength(1);
+  });
 });

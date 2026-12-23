@@ -8,9 +8,10 @@ import {
 import { ORDERED_EXTERNAL_IDS } from './data/ordered-ids';
 import { createMatch, reduce } from './logic/match';
 import { isPreparationError, prepare } from './logic/prepare';
-import type { Config, Dataset, Plan, State } from './logic/types';
+import type { Action, Config, Dataset, Plan, State } from './logic/types';
 import { clearSnapshot, readSnapshot, writeSnapshot, type StorageLike } from './storage';
 import {
+  MAX_SNAPSHOT_BYTES,
   SNAPSHOT_STORAGE_KEY,
   createSnapshot,
   serializeSnapshot,
@@ -166,5 +167,73 @@ describe('timeline storage', () => {
     locked.failRemove = true;
     expect(readSnapshot(locked)).toEqual({ status: 'invalid' });
     expect(clearSnapshot(locked)).toBe(false);
+  });
+
+  it('rejects a snapshot above the size limit and removes it', () => {
+    const huge = memoryStorage('x'.repeat(MAX_SNAPSHOT_BYTES + 1));
+    expect(readSnapshot(huge)).toEqual({ status: 'invalid' });
+    expect(huge.values.has(SNAPSHOT_STORAGE_KEY)).toBe(false);
+  });
+
+  it('rejects an unknown schema version and a finished match', () => {
+    const unknownSchema = JSON.parse(validRaw()) as { schema: number };
+    unknownSchema.schema = 2;
+    const versioned = memoryStorage(JSON.stringify(unknownSchema));
+    expect(readSnapshot(versioned)).toEqual({ status: 'invalid' });
+    expect(versioned.values.has(SNAPSHOT_STORAGE_KEY)).toBe(false);
+
+    const finished = JSON.parse(validRaw()) as { state: { stage: string } };
+    finished.state.stage = 'finished';
+    const finalStore = memoryStorage(JSON.stringify(finished));
+    expect(readSnapshot(finalStore)).toEqual({ status: 'invalid' });
+    expect(finalStore.values.has(SNAPSHOT_STORAGE_KEY)).toBe(false);
+  });
+
+  it('drops the stale copy when the quota refuses a new write', () => {
+    const full = memoryStorage(validRaw());
+    full.failSet = true;
+    expect(writeSnapshot(validRaw(), full)).toBe('unavailable');
+    expect(full.values.has(SNAPSHOT_STORAGE_KEY)).toBe(false);
+  });
+
+  it('replays repeated picks, undo and clear from a compact log', () => {
+    const restoreConfig: Config = {
+      ...config,
+      seconds: null,
+      blocks: [{ mode: 'restore', count: 1, speed: false }],
+    };
+    const restorePlan = prepare(restoreConfig, dataset, 4);
+    if (isPreparationError(restorePlan)) throw new Error('fixture plan failed');
+    const context = { config: restoreConfig, dataset, plan: restorePlan };
+    let state: State = createMatch(restoreConfig, dataset, restorePlan, 'match-2');
+    const step = (partial: Record<string, unknown> & { type: Action['type'] }) => {
+      state = reduce(
+        state,
+        { ...partial, matchId: 'match-2', revision: state.revision } as Action,
+        context,
+      ).state;
+    };
+
+    step({ type: 'OPEN', at: 0 });
+    step({ type: 'PICK', pick: 1, at: 100 });
+    step({ type: 'PICK', pick: 2, at: 200 });
+    step({ type: 'UNDO', at: 300 });
+    step({ type: 'PICK', pick: 3, at: 400 });
+    step({ type: 'CLEAR', at: 500 });
+    step({ type: 'PICK', pick: 1, at: 600 });
+    expect(state.stage).toBe('ask');
+    expect(state.log.length).toBeLessThanOrEqual(2);
+
+    const raw = serializeSnapshot(
+      createSnapshot({
+        matchId: 'match-2',
+        config: restoreConfig,
+        effects: { sound: true, visuals: true },
+        dataset,
+        plan: restorePlan,
+        state,
+      }),
+    );
+    expect(readSnapshot(memoryStorage(raw)).status).toBe('ok');
   });
 });
