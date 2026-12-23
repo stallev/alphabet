@@ -6,35 +6,35 @@
 
 Настройка и подготовка. Smoke none отключает только отдельную остановку драйвера. Все строки UI обязательны для обоих агентов.
 
-- [ ] R07-T1 · T1 · Собрать программу в SettingsPanel · PRD: [L §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [client §1.1](../contracts/timeline_client.md) · Spec: [ui §1.1](../specs/timeline_ui.md)
+- [x] R07-T1 · T1 · Собрать программу в SettingsPanel · PRD: [L §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [client §1.1](../contracts/timeline_client.md) · Spec: [ui §1.1](../specs/timeline_ui.md)
       Files: `games/timeline/components/Program.tsx`, `games/timeline/components/Lobby.tsx`, `games/timeline/i18n/{ru,en}.ts`
       Acceptance: После перестановки и удаления количества сохраняются, insert доступен один раз, сводка точна.
       Paths: H [L-H] · N [L-N] · S [L-S]
       Tests: [L §1.1](../specs/timeline_acceptance.md)
       UI: /timeline · roles: public · widths: 360,768,1280 · управление пятью блоками
 
-- [ ] R07-T2 · T1 · Настроить команды, лимиты и флаги · PRD: [L §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [client §1.1](../contracts/timeline_client.md) · Spec: [ui §1.1](../specs/timeline_ui.md)
+- [x] R07-T2 · T1 · Настроить команды, лимиты и флаги · PRD: [L §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [client §1.1](../contracts/timeline_client.md) · Spec: [ui §1.1](../specs/timeline_ui.md)
       Files: `games/timeline/components/TeamFields.tsx`, `games/timeline/components/Options.tsx`, `games/timeline/components/Lobby.tsx`, `games/timeline/i18n/{ru,en}.ts`
       Acceptance: Проверить 3→2→3, 20 символов, дубли и восстановление speed после отключения таймера.
       Paths: H [L-H] · N [L-N] · S [L-S]
       Tests: [L §1.1](../specs/timeline_acceptance.md)
       UI: /timeline · roles: public · widths: 360,768,1280 · имена и валидация
 
-- [ ] R07-T3 · T1 · Связать запуск с получением данных и подготовкой · PRD: [L §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [client §1.2](../contracts/timeline_client.md) · Spec: [ui §1.1](../specs/timeline_ui.md)
+- [x] R07-T3 · T1 · Связать запуск с получением данных и подготовкой · PRD: [L §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [client §1.2](../contracts/timeline_client.md) · Spec: [ui §1.1](../specs/timeline_ui.md)
       Files: `games/timeline/TimelineClient.tsx`, `games/timeline/store.ts`, `games/timeline/components/Lobby.tsx`, `games/timeline/usePreparation.ts`, `games/timeline/preparation.test.ts`, `games/timeline/i18n/{ru,en}.ts`
       Acceptance: Два клика → один запрос. При NO_PLAN, смене версии и тайм-ауте остаются настройки, старый ответ игнорируется.
       Paths: H [L-H] · N [L-N] · S [L-S]
       Tests: [L §1.1](../specs/timeline_acceptance.md)
       UI: /timeline · roles: public · widths: 360,768,1280 · загрузка, отказ, повтор
 
-- [ ] R07-T4 · T1 · Расширить ScoreBoard и GameShell совместимо · PRD: [L §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [client §1.1](../contracts/timeline_client.md) · Spec: [ui §1.4](../specs/timeline_ui.md)
+- [x] R07-T4 · T1 · Расширить ScoreBoard и GameShell совместимо · PRD: [L §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [client §1.1](../contracts/timeline_client.md) · Spec: [ui §1.4](../specs/timeline_ui.md)
       Files: `shared/game-kit/ScoreBoard.tsx`, `shared/game-kit/GameShell.tsx`, `docs/implementation/contracts/game_kit_contract.md`, `games/timeline/components/Board.tsx`, `games/timeline/TimelineClient.tsx`
       Acceptance: Три команды с ошибками и именами, активная видна. Открытие окна выхода останавливает игру. Alphabet без изменения defaults.
       Paths: H [L-H] · N [L-N] · S [L-S]
       Tests: [L §1.1](../specs/timeline_acceptance.md)
       UI: /timeline · roles: public · widths: 360,768,1280 · табло /timeline и /alphabet
 
-- [ ] R07-T5 · T1 · Подключить готовность экрана, часы и паузу · PRD: [L §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [client §1.2](../contracts/timeline_client.md) · Spec: [ui §1.2](../specs/timeline_ui.md)
+- [x] R07-T5 · T1 · Подключить готовность экрана, часы и паузу · PRD: [L §1.2](../../games/timeline/prd.md) · ADR: [008](../../architecture/ADR-008-timeline.md) · Contract: [client §1.2](../contracts/timeline_client.md) · Spec: [ui §1.2](../specs/timeline_ui.md)
       Files: `games/timeline/components/Clock.tsx`, `games/timeline/components/Board.tsx`, `games/timeline/useClock.ts`, `games/timeline/clock-controller.test.ts`, `games/timeline/store.ts`, `games/timeline/i18n/{ru,en}.ts`
       Acceptance: На фиктивном времени проверить OPEN после показа и остановку при hidden. До CU2 выводить подготовленный каркас без OPEN пустого вопроса.
       Paths: H [L-H] · N [L-N] · S [L-S]

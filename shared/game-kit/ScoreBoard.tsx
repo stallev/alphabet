@@ -1,6 +1,6 @@
 'use client';
 
-import { Flag, Pause, Play } from 'lucide-react';
+import { Flag, Pause, Play, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { cn } from '@/shared/lib/cn';
@@ -19,8 +19,14 @@ const TEAM_DOT_CLASSES = [
   'bg-team-6',
 ] as const;
 
+/** Расширение без изменения базового типа kit: поля необязательные. */
+export interface ScoreBoardTeam extends ScoreTeam {
+  errors?: number;
+  eliminated?: boolean;
+}
+
 export interface ScoreBoardProps {
-  teams: ScoreTeam[];
+  teams: ScoreBoardTeam[];
   activeTeamId?: string;
   modeLabel?: string;
   paused?: boolean;
@@ -31,6 +37,8 @@ export interface ScoreBoardProps {
   finishLabel?: string;
   finishConfirm?: string;
   hideControls?: boolean;
+  errorsLabel?: string;
+  eliminatedLabel?: string;
 }
 
 export function ScoreBoard({
@@ -45,6 +53,8 @@ export function ScoreBoard({
   finishLabel,
   finishConfirm,
   hideControls,
+  errorsLabel,
+  eliminatedLabel,
 }: ScoreBoardProps) {
   const t = useT();
   const liveRef = useRef<HTMLDivElement>(null);
@@ -83,11 +93,13 @@ export function ScoreBoard({
                 return (
                   <div
                     key={team.id}
+                    aria-current={isActive ? 'true' : undefined}
                     className={cn(
                       'inline-flex items-center gap-2 rounded-ctl border px-2.5 py-1.5 transition-opacity',
                       isActive
                         ? 'border-transparent bg-accent text-accent-fg'
                         : 'border-border bg-surface text-fg',
+                      team.eliminated && !isActive && 'border-dashed',
                       paused ? 'opacity-60' : 'opacity-100',
                     )}
                   >
@@ -95,8 +107,25 @@ export function ScoreBoard({
                       className={cn('size-2 rounded-full', isActive ? 'bg-accent-fg' : dotClass)}
                       aria-hidden
                     />
-                    <span className="max-w-[10rem] truncate text-sm font-semibold">{team.name}</span>
+                    <span
+                      className={cn(
+                        'max-w-[10rem] truncate text-sm font-semibold',
+                        team.eliminated && 'line-through',
+                      )}
+                    >
+                      {team.name}
+                    </span>
+                    {team.eliminated && eliminatedLabel ? (
+                      <span className="sr-only">{eliminatedLabel}</span>
+                    ) : null}
                     <span className="text-base font-bold tabular-nums">{team.score}</span>
+                    {team.errors !== undefined ? (
+                      <span className="inline-flex items-center gap-0.5 rounded-full bg-danger/10 px-1.5 py-0.5 text-xs font-bold text-danger">
+                        <X className="size-3" aria-hidden />
+                        {team.errors}
+                        {errorsLabel ? <span className="sr-only">{errorsLabel}</span> : null}
+                      </span>
+                    ) : null}
                   </div>
                 );
               })}

@@ -23,6 +23,10 @@ export interface GameShellProps {
   onRestart?: () => void;
   rules?: RulesContent;
   onRulesOpenChange?: (open: boolean) => void;
+  /** Вызывается при открытии и закрытии подтверждения выхода. */
+  onExitOpenChange?: (open: boolean) => void;
+  /** Подтверждённый выход; без него игрок возвращается в каталог. */
+  onExitConfirmed?: () => void;
   pausedOverlay?: boolean;
   headerActions?: ReactNode;
   children: ReactNode;
@@ -34,6 +38,8 @@ export function GameShell({
   onRestart,
   rules,
   onRulesOpenChange,
+  onExitOpenChange,
+  onExitConfirmed,
   pausedOverlay = true,
   headerActions,
   children,
@@ -86,6 +92,11 @@ export function GameShell({
 
   const confirmExit = () => {
     setExitOpen(false);
+    onExitOpenChange?.(false);
+    if (onExitConfirmed) {
+      onExitConfirmed();
+      return;
+    }
     router.push('/');
   };
 
@@ -109,7 +120,10 @@ export function GameShell({
         manifest={manifest}
         phase={phase}
         onCatalogNavigate={() => router.push('/')}
-        onRequestExit={() => setExitOpen(true)}
+        onRequestExit={() => {
+          setExitOpen(true);
+          onExitOpenChange?.(true);
+        }}
         onRulesOpen={rules ? handleRulesOpen : undefined}
         showRules={Boolean(rules)}
         onRequestRestart={onRestart ? () => setRestartOpen(true) : undefined}
@@ -142,7 +156,10 @@ export function GameShell({
 
       <ExitConfirmDialog
         open={exitOpen}
-        onStay={() => setExitOpen(false)}
+        onStay={() => {
+          setExitOpen(false);
+          onExitOpenChange?.(false);
+        }}
         onConfirm={confirmExit}
         title={t.gameKit.confirmExit.title}
         body={t.gameKit.confirmExit.body}
