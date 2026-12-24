@@ -21,7 +21,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/game",
-        destination: "/alphabet",
+        destination: "/ru/alphabet",
         permanent: true,
       },
     ];

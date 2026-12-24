@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 
 import type { ActiveLocale } from '@/shared/domain/locale';
@@ -15,9 +15,19 @@ const LOCALE_LABELS: Record<ActiveLocale, string> = {
   en: 'EN',
 };
 
+function switchLocalePath(pathname: string, nextLocale: ActiveLocale): string {
+  const segments = pathname.split('/');
+  if (segments[1] === 'ru' || segments[1] === 'en') {
+    segments[1] = nextLocale;
+    return segments.join('/') || `/${nextLocale}`;
+  }
+  return `/${nextLocale}`;
+}
+
 export function LocaleSwitcher({ className }: { className?: string }) {
   const currentLocale = useLocale();
   const router = useRouter();
+  const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
 
   const handleSelect = (locale: ActiveLocale) => {
@@ -26,6 +36,7 @@ export function LocaleSwitcher({ className }: { className?: string }) {
     }
     startTransition(async () => {
       await setLocale(locale);
+      router.push(switchLocalePath(pathname || '/', locale));
       router.refresh();
     });
   };

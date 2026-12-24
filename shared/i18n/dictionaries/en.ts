@@ -17,6 +17,7 @@ export const en: Dictionary = {
   catalog: {
     title: 'Games',
     play: 'Play',
+    rules: 'Rules',
     comingSoon: 'Coming soon',
     empty: 'No games available yet.',
     teams: {

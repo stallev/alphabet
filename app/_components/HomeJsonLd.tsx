@@ -17,7 +17,7 @@ export function HomeJsonLd({ locale, games }: HomeJsonLdProps) {
       "@type": "WebSite",
       "@id": `${origin}/#website`,
       name: SITE.name,
-      url: origin,
+      url: `${origin}/${locale}`,
       inLanguage: locale,
     },
     {
@@ -36,7 +36,7 @@ export function HomeJsonLd({ locale, games }: HomeJsonLdProps) {
         "@type": "ListItem",
         position: index + 1,
         name: game.title[locale],
-        url: `${origin}/${game.slug}`,
+        url: `${origin}/${locale}/${game.slug}`,
       })),
     });
   }

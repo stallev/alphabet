@@ -28,6 +28,7 @@
 | ADR-006 | [`ADR-006-i18n-and-game-data.md`](./ADR-006-i18n-and-game-data.md) | **Accepted** | i18n & data | RU/EN, cookie `locale`, данные у каждой игры |
 | ADR-007 | [SEO и Sentry](ADR-007-seo-and-sentry.md) | **Accepted** | SEO | Индексация и диагностика |
 | ADR-008 | [Timeline](ADR-008-timeline.md) | **Accepted** | R05–R08 | Версии наборов, локальная партия, восстановление |
+| ADR-009 | [Локали в URL и индексация](ADR-009-locale-urls-and-indexing.md) | **Accepted** | i18n / SEO | `/ru` и `/en` канонические URL, hreflang, sitemap, открытие индексации |
 
 ---
 

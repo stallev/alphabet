@@ -16,7 +16,7 @@ const SITE_ROBOTS: Metadata["robots"] = SITE.indexable
 
 export interface BuildMetadataInput {
   locale: ActiveLocale;
-  /** Канонический путь относительно корня сайта, напр. "/" или "/alphabet". */
+  /** Канонический путь относительно корня сайта, напр. "/" или "/ru/alphabet". */
   path: string;
   /** Заголовок страницы (без суффикса сайта — добавит template из layout). */
   title: string;
@@ -24,6 +24,10 @@ export interface BuildMetadataInput {
   description: string;
   /** Override robots (напр. noindex для admin/dev/coming-soon). */
   robots?: Metadata["robots"];
+  /** Языковые альтернативы (hreflang). */
+  alternates?: {
+    languages?: Record<string, string>;
+  };
   /** OG/Twitter-изображения. На корневом сегменте их подставляет файловая
    * конвенция `app/opengraph-image.png`; дочерние сегменты должны пробросить
    * `parent.openGraph.images` из `generateMetadata`, иначе переопределят. */
@@ -33,8 +37,7 @@ export interface BuildMetadataInput {
 /**
  * Строит консистентный локаль-aware `Metadata` для публичных страниц.
  * `metadataBase` берётся из `SITE.url`, поэтому OG/Twitter-изображения
- * резолвятся в абсолютные URL. hreflang не добавляется — оба языка живут
- * на одном URL (cookie-based i18n, `i18n_contract.md` §1.4).
+ * резолвятся в абсолютные URL.
  */
 export function buildMetadata({
   locale,
@@ -42,6 +45,7 @@ export function buildMetadata({
   title,
   description,
   robots = SITE_ROBOTS,
+  alternates,
   images,
 }: BuildMetadataInput): Metadata {
   const url = new URL(path, SITE.url).href;
@@ -52,6 +56,7 @@ export function buildMetadata({
     description,
     alternates: {
       canonical: path,
+      ...(alternates?.languages ? { languages: alternates.languages } : {}),
     },
     openGraph: {
       type: "website",

@@ -15,6 +15,7 @@ export const ru = {
   catalog: {
     title: 'Игры',
     play: 'Играть',
+    rules: 'Правила',
     comingSoon: 'Скоро',
     empty: 'Пока нет доступных игр.',
     teams: {

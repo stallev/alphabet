@@ -26,7 +26,7 @@ export function ComingSoon({ manifest }: ComingSoonProps) {
       <h1 className="text-2xl font-bold text-fg">{manifest.title[locale]}</h1>
       <p className="text-base text-fg-muted">{manifest.description[locale]}</p>
       <Link
-        href="/"
+        href={`/${locale}`}
         className={cn(
           'inline-flex h-12 min-h-12 items-center justify-center rounded-ctl bg-primary px-5 text-base font-semibold text-primary-fg shadow-card',
           'transition-transform hover:brightness-95 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus',

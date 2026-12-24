@@ -1,17 +1,19 @@
 import Link from 'next/link';
 
 import { SITE } from '@/shared/config/site';
-import { getDictionary } from '@/shared/i18n/server';
+import type { ActiveLocale } from '@/shared/domain/locale';
+import { getDictionary, getDictionaryByLocale } from '@/shared/i18n/server';
 
-export async function SiteFooter() {
-  const t = await getDictionary();
+export async function SiteFooter({ locale }: { locale?: ActiveLocale } = {}) {
+  const t = locale ? getDictionaryByLocale(locale) : await getDictionary();
   const year = new Date().getFullYear();
+  const home = locale ? `/${locale}` : '/';
 
   const sections = [
-    { href: '#games', label: t.catalog.title },
-    { href: '#how-to-play', label: t.home.howTitle },
-    { href: '#about', label: t.home.aboutTitle },
-    { href: '#faq', label: t.home.faqTitle },
+    { href: `${home}#games`, label: t.catalog.title },
+    { href: `${home}#how-to-play`, label: t.home.howTitle },
+    { href: `${home}#about`, label: t.home.aboutTitle },
+    { href: `${home}#faq`, label: t.home.faqTitle },
   ];
 
   return (

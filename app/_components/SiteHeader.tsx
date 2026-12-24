@@ -1,14 +1,17 @@
 import Link from 'next/link';
 
 import { SITE } from '@/shared/config/site';
+import { getLocale } from '@/shared/i18n/server';
 import { LocaleSwitcher } from '@/shared/i18n/LocaleSwitcher';
 
-export function SiteHeader() {
+export async function SiteHeader() {
+  const locale = await getLocale();
+
   return (
     <header className="sticky top-0 z-40 h-14 border-b border-border bg-surface/85 backdrop-blur-md">
       <div className="mx-auto flex h-full max-w-[1120px] items-center justify-between px-4 md:px-6 xl:px-8">
         <Link
-          href="/"
+          href={`/${locale}`}
           className="inline-flex min-h-11 items-center gap-3 rounded-ctl text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span

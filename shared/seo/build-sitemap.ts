@@ -3,27 +3,78 @@ import type { MetadataRoute } from "next";
 export interface BuildSitemapInput {
   indexable: boolean;
   siteUrl: string;
-  /** Канонические пути публичных страниц, например "/" и "/alphabet". */
-  paths: readonly string[];
+  gameSlugs: readonly string[];
 }
 
 /**
- * Собирает sitemap из флага индексации и списка публичных путей.
+ * Собирает sitemap из флага индексации и списка игр.
  *
- * Пока сайт закрыт, карта пуста: отправлять в поисковики страницы с
- * `noindex` бессмысленно. После открытия индексации в неё попадают только
- * переданные публичные пути (без admin/dev и coming-soon).
+ * Пока сайт закрыт, карта пуста. После открытия индексации в неё попадают
+ * локализованные публичные URL: главные, игры и страницы правил.
  */
 export function buildSitemap({
   indexable,
   siteUrl,
-  paths,
+  gameSlugs,
 }: BuildSitemapInput): MetadataRoute.Sitemap {
   if (!indexable) {
     return [];
   }
 
-  return paths.map((path) => ({
-    url: new URL(path, siteUrl).href,
-  }));
+  const abs = (path: string) => new URL(path, siteUrl).href;
+  const entries: MetadataRoute.Sitemap = [];
+
+  entries.push({
+    url: abs("/ru"),
+    alternates: { languages: { ru: abs("/ru"), en: abs("/en"), "x-default": abs("/ru") } },
+  });
+  entries.push({
+    url: abs("/en"),
+    alternates: { languages: { ru: abs("/ru"), en: abs("/en"), "x-default": abs("/ru") } },
+  });
+
+  for (const slug of gameSlugs) {
+    entries.push({
+      url: abs(`/ru/${slug}`),
+      alternates: {
+        languages: {
+          ru: abs(`/ru/${slug}`),
+          en: abs(`/en/${slug}`),
+          "x-default": abs(`/ru/${slug}`),
+        },
+      },
+    });
+    entries.push({
+      url: abs(`/en/${slug}`),
+      alternates: {
+        languages: {
+          ru: abs(`/ru/${slug}`),
+          en: abs(`/en/${slug}`),
+          "x-default": abs(`/ru/${slug}`),
+        },
+      },
+    });
+    entries.push({
+      url: abs(`/ru/${slug}/rules`),
+      alternates: {
+        languages: {
+          ru: abs(`/ru/${slug}/rules`),
+          en: abs(`/en/${slug}/rules`),
+          "x-default": abs(`/ru/${slug}/rules`),
+        },
+      },
+    });
+    entries.push({
+      url: abs(`/en/${slug}/rules`),
+      alternates: {
+        languages: {
+          ru: abs(`/ru/${slug}/rules`),
+          en: abs(`/en/${slug}/rules`),
+          "x-default": abs(`/ru/${slug}/rules`),
+        },
+      },
+    });
+  }
+
+  return entries;
 }

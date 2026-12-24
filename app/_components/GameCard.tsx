@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Clock, Users } from 'lucide-react';
 
-import type { GameManifest, GameTag } from '@/shared/game-kit/manifest';
+import type { ActiveLocale, GameManifest, GameTag } from '@/shared/game-kit/manifest';
 import { useLocale, useT } from '@/shared/i18n/I18nProvider';
 import { plural } from '@/shared/i18n/plural';
 import { Badge } from '@/shared/ui/Badge';
@@ -13,10 +13,12 @@ import { GameTile } from './GameTile';
 
 export interface GameCardProps {
   manifest: GameManifest;
+  locale?: ActiveLocale;
 }
 
-export function GameCard({ manifest }: GameCardProps) {
-  const locale = useLocale();
+export function GameCard({ manifest, locale: localeProp }: GameCardProps) {
+  const contextLocale = useLocale();
+  const locale = localeProp ?? contextLocale;
   const t = useT();
   const isComingSoon = manifest.status === 'coming-soon';
   const tags = manifest.tags.slice(0, 3);
@@ -84,11 +86,19 @@ export function GameCard({ manifest }: GameCardProps) {
   }
 
   return (
-    <Link
-      href={`/${manifest.slug}`}
-      className="block h-full rounded-card focus-visible:outline-none"
-    >
-      {body}
-    </Link>
+    <div className="flex h-full flex-col gap-2">
+      <Link
+        href={`/${locale}/${manifest.slug}`}
+        className="block flex-1 rounded-card focus-visible:outline-none"
+      >
+        {body}
+      </Link>
+      <Link
+        href={`/${locale}/${manifest.slug}/rules`}
+        className="inline-flex min-h-11 items-center justify-center self-start rounded-ctl border border-border bg-surface px-3 text-sm font-semibold text-fg transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+      >
+        {t.catalog.rules}
+      </Link>
+    </div>
   );
 }
