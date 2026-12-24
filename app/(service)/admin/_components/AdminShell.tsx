@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-import { AdminSignOutButton } from '@/app/admin/_components/AdminSignOutButton';
+import { AdminSignOutButton } from '@/app/(service)/admin/_components/AdminSignOutButton';
 import { cn } from '@/shared/lib/cn';
 
 const NAV_ITEMS = [

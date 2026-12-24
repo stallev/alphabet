@@ -4,7 +4,7 @@ import Link from 'next/link';
 
 import { Button } from '@/shared/ui/Button';
 import { getAllSuites } from '@/games/alphabet/server/suites/get-suites.server';
-import { SuitesTable } from '@/app/admin/_components/SuitesTable';
+import { SuitesTable } from '@/app/(service)/admin/_components/SuitesTable';
 
 export const metadata = { title: 'Question Suites' };
 

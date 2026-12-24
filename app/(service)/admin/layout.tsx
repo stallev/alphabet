@@ -1,4 +1,4 @@
-import { AdminShell } from '@/app/admin/_components/AdminShell';
+import { AdminShell } from '@/app/(service)/admin/_components/AdminShell';
 
 export const metadata = {
   title: { default: 'Admin', template: '%s — Admin' },

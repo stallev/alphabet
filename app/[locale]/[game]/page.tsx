@@ -19,6 +19,7 @@ function asLocale(value: string): ActiveLocale | null {
 }
 
 export const dynamicParams = false;
+export const dynamic = "force-static";
 
 export function generateStaticParams(): { locale: ActiveLocale; game: string }[] {
   assertValidRegistry(GAME_ENTRIES);

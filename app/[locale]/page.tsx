@@ -69,7 +69,7 @@ export default async function LocalizedHomePage({
       >
         {dictionary.nav.skipToContent}
       </a>
-      <SiteHeader />
+      <SiteHeader locale={locale} />
       <main id="main" className="pb-12 pt-6 md:pt-8">
         <section className="mx-auto max-w-[1120px] px-4 pb-8 md:px-6 md:pb-10 xl:px-8">
           <h1 className="max-w-3xl text-balance text-2xl font-extrabold tracking-tight text-fg md:text-3xl">

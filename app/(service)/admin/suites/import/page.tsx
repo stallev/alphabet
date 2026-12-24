@@ -1,4 +1,4 @@
-import { SuiteImportForm } from '@/app/admin/_components/SuiteImportForm';
+import { SuiteImportForm } from '@/app/(service)/admin/_components/SuiteImportForm';
 
 export const metadata = { title: 'Import Suite' };
 

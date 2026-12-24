@@ -29,6 +29,7 @@ function hasRules(slug: string): slug is RulesSlug {
 }
 
 export const dynamicParams = false;
+export const dynamic = "force-static";
 
 export function generateStaticParams(): { locale: ActiveLocale; game: string }[] {
   return (["ru", "en"] as const).flatMap((locale) =>
@@ -90,7 +91,7 @@ export default async function GameRulesPage({
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader locale={locale} />
       <main className="mx-auto max-w-[1120px] px-4 py-8 md:px-6 md:py-10 xl:px-8">
         <nav aria-label={locale === "ru" ? "Хлебные крошки" : "Breadcrumb"} className="mb-6">
           <ol className="flex flex-wrap items-center gap-2 text-sm text-fg-muted">

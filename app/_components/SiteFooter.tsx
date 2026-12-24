@@ -2,12 +2,12 @@ import Link from 'next/link';
 
 import { SITE } from '@/shared/config/site';
 import type { ActiveLocale } from '@/shared/domain/locale';
-import { getDictionary, getDictionaryByLocale } from '@/shared/i18n/server';
+import { getDictionaryByLocale } from '@/shared/i18n/server';
 
-export async function SiteFooter({ locale }: { locale?: ActiveLocale } = {}) {
-  const t = locale ? getDictionaryByLocale(locale) : await getDictionary();
+export function SiteFooter({ locale }: { locale: ActiveLocale }) {
+  const t = getDictionaryByLocale(locale);
   const year = new Date().getFullYear();
-  const home = locale ? `/${locale}` : '/';
+  const home = `/${locale}`;
 
   const sections = [
     { href: `${home}#games`, label: t.catalog.title },

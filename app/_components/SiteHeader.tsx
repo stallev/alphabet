@@ -1,12 +1,10 @@
 import Link from 'next/link';
 
 import { SITE } from '@/shared/config/site';
-import { getLocale } from '@/shared/i18n/server';
+import type { ActiveLocale } from '@/shared/domain/locale';
 import { LocaleSwitcher } from '@/shared/i18n/LocaleSwitcher';
 
-export async function SiteHeader() {
-  const locale = await getLocale();
-
+export function SiteHeader({ locale }: { locale: ActiveLocale }) {
   return (
     <header className="sticky top-0 z-40 h-14 border-b border-border bg-surface/85 backdrop-blur-md">
       <div className="mx-auto flex h-full max-w-[1120px] items-center justify-between px-4 md:px-6 xl:px-8">

@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { AdminLoginForm } from '@/app/admin/_components/AdminLoginForm';
+import { AdminLoginForm } from '@/app/(service)/admin/_components/AdminLoginForm';
 import { Card } from '@/shared/ui/Card';
 
 export const metadata = { title: 'Login' };
