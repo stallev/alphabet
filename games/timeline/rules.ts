@@ -37,8 +37,8 @@ export const timelineRules: GameRules = {
       title: { ru: "Подготовка", en: "Setup" },
       items: [
         {
-          ru: "Играют 2 или 3 команды. Ведущий задаёт названия команд перед стартом.",
-          en: "Two or three teams play. The host sets team names before the start.",
+          ru: "Играют от 2 до 5 команд. Ведущий задаёт названия команд перед стартом.",
+          en: "Two to five teams play. The host sets team names before the start.",
         },
         {
           ru: "Ведущий собирает программу из одного или нескольких блоков. В каждом блоке один режим и своё количество вопросов на все команды вместе.",

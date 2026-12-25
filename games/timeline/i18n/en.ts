@@ -78,9 +78,6 @@ export const en: TimelineDictionary = {
   teams: {
     title: 'Teams',
     count: 'How many teams',
-    countTwo: 'Two',
-    countThree: 'Three',
-    defaultNames: ['Friends', 'Victory', 'Light'],
     name: 'Team {n} name',
     nameRequired: 'Enter a name.',
     nameLength: 'No more than 20 characters.',

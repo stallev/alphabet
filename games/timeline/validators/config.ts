@@ -41,7 +41,7 @@ export const configSchema = z
   .strictObject({
     slug: z.string().min(1),
     version: z.number().int().positive(),
-    names: z.array(z.string()).min(2).max(3),
+    names: z.array(z.string()).min(2).max(5),
     limit: z.union([z.literal(1), z.literal(3), z.literal(5), z.null()]),
     seconds: z.union([
       z.literal(10),

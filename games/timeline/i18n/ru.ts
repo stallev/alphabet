@@ -78,9 +78,6 @@ export const ru = {
   teams: {
     title: 'Команды',
     count: 'Сколько команд',
-    countTwo: 'Две',
-    countThree: 'Три',
-    defaultNames: ['Друзья', 'Победа', 'Свет'],
     name: 'Название команды {n}',
     nameRequired: 'Введите название.',
     nameLength: 'Не больше 20 символов.',

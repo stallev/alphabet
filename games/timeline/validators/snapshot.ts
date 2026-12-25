@@ -197,7 +197,7 @@ export const snapshotStateSchema = z.strictObject({
       }),
     )
     .min(2)
-    .max(3),
+    .max(5),
   series: z.number().int().min(0).max(5),
   line: z.array(
     z.strictObject({

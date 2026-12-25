@@ -71,6 +71,16 @@ describe('validateConfig', () => {
     );
   });
 
+  it('accepts four and five unique names', () => {
+    expect(validateConfig({ ...base, names: ['A', 'B', 'C', 'D'] }).ok).toBe(true);
+    expect(validateConfig({ ...base, names: ['A', 'B', 'C', 'D', 'E'] }).ok).toBe(true);
+  });
+
+  it('rejects one or six names', () => {
+    expect(validateConfig({ ...base, names: ['A'] }).ok).toBe(false);
+    expect(validateConfig({ ...base, names: ['A', 'B', 'C', 'D', 'E', 'F'] }).ok).toBe(false);
+  });
+
   it('rejects empty, control and too long names', () => {
     expect(validateConfig({ ...base, names: ['   ', 'Победа'] }).ok).toBe(false);
     expect(validateConfig({ ...base, names: ['Све\u0000т', 'Победа'] }).ok).toBe(false);

@@ -1,5 +1,7 @@
 'use client';
 
+import { useState } from 'react';
+
 import type { TimelineDictionary } from '@/games/timeline/i18n/ru';
 import {
   TEAM_NAME_MAX,
@@ -12,9 +14,12 @@ import { cn } from '@/shared/lib/cn';
 import { Input } from '@/shared/ui/Input';
 
 /**
- * Имена и число команд, §1.1 клиента и UI. Скрытое третье имя сохраняется
- * в форме и не участвует в проверке; сравнение без учёта регистра и пробелов.
+ * Имена и число команд, §1.1 клиента и UI. Скрытые имена сохраняются
+ * в форме и не участвуют в проверке; сравнение без учёта регистра и пробелов.
  */
+
+export const TEAM_COUNT_OPTIONS = [2, 3, 4, 5] as const;
+export const MAX_TEAMS = TEAM_COUNT_OPTIONS[TEAM_COUNT_OPTIONS.length - 1];
 
 export interface TeamNameIssue {
   nameRequired?: boolean;
@@ -22,7 +27,13 @@ export interface TeamNameIssue {
   duplicateName?: boolean;
 }
 
-const TEAM_DOT_CLASSES = ['bg-team-1', 'bg-team-2', 'bg-team-3'] as const;
+const TEAM_DOT_CLASSES = [
+  'bg-team-1',
+  'bg-team-2',
+  'bg-team-3',
+  'bg-team-4',
+  'bg-team-5',
+] as const;
 
 export function teamNameIssues(
   names: readonly string[],
@@ -59,11 +70,12 @@ export function TeamFields({
   onNameChange,
 }: TeamFieldsProps) {
   const t = useGameT<TimelineDictionary>();
+  const [touched, setTouched] = useState<boolean[]>(() => Array.from({ length: MAX_TEAMS }, () => false));
   const issues = teamNameIssues(names, count);
 
-  const issueText = (issue: TeamNameIssue | null): string | undefined => {
+  const issueText = (issue: TeamNameIssue | null, index: number): string | undefined => {
     if (!issue) return undefined;
-    if (issue.nameRequired) return t.teams.nameRequired;
+    if (issue.nameRequired) return touched[index] ? t.teams.nameRequired : undefined;
     if (issue.nameLength) return t.teams.nameLength;
     if (issue.duplicateName) return t.teams.duplicateName;
     return undefined;
@@ -75,21 +87,21 @@ export function TeamFields({
 
       <div className="flex flex-col gap-2">
         <span className="text-sm font-semibold text-fg">{t.teams.count}</span>
-        <div className="flex gap-2">
-          {[2, 3].map((value) => (
+        <div className="grid grid-cols-4 gap-2">
+          {TEAM_COUNT_OPTIONS.map((value) => (
             <button
               key={value}
               type="button"
               aria-pressed={count === value}
               onClick={() => onCountChange(value)}
               className={cn(
-                'h-11 flex-1 rounded-ctl border px-3 text-sm font-semibold',
+                'h-11 rounded-ctl border px-3 text-sm font-semibold',
                 count === value
                   ? 'border-primary bg-primary text-primary-fg'
                   : 'border-border bg-surface text-fg-muted hover:bg-surface-muted',
               )}
             >
-              {value === 2 ? t.teams.countTwo : t.teams.countThree}
+              {value}
             </button>
           ))}
         </div>
@@ -111,8 +123,14 @@ export function TeamFields({
                 value={names[index] ?? ''}
                 maxLength={TEAM_NAME_MAX}
                 autoComplete="off"
-                onChange={(event) => onNameChange(index, event.target.value)}
-                error={issueText(issues[index] ?? null)}
+                onBlur={() => setTouched((current) => current.map((value, at) => (at === index ? true : value)))}
+                onChange={(event) => {
+                  if (!touched[index]) {
+                    setTouched((current) => current.map((value, at) => (at === index ? true : value)));
+                  }
+                  onNameChange(index, event.target.value);
+                }}
+                error={issueText(issues[index] ?? null, index)}
               />
             </div>
           </div>

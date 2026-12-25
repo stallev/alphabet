@@ -12,7 +12,7 @@ import {
   programQuestionTotal,
   type ProgramBlockDraft,
 } from '@/games/timeline/components/Program';
-import { TeamFields, teamNamesValid } from '@/games/timeline/components/TeamFields';
+import { MAX_TEAMS, TeamFields, teamNamesValid } from '@/games/timeline/components/TeamFields';
 import type { TimelineDictionary } from '@/games/timeline/i18n/ru';
 import type { ErrorLimit, SecondsLimit } from '@/games/timeline/logic/types';
 import { listDatasets } from '@/games/timeline/server/actions/list-datasets';
@@ -147,7 +147,7 @@ export function Lobby({ locale, initialResult, store }: LobbyProps) {
     DEFAULT_PROGRAM.map((block) => ({ ...block })),
   );
   const [teamCount, setTeamCount] = useState(3);
-  const [names, setNames] = useState<string[]>(() => [...t.teams.defaultNames]);
+  const [names, setNames] = useState<string[]>(() => Array.from({ length: MAX_TEAMS }, () => ''));
   const [limit, setLimit] = useState<ErrorLimit>(5);
   const [seconds, setSeconds] = useState<SecondsLimit>(30);
   const [catalog, setCatalog] = useState<ListDatasetsResponse>(() => asResponse(initialResult));

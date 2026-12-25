@@ -142,4 +142,30 @@ describe('snapshot', () => {
     raw.dataset.slug = 'acts';
     expect(parseSnapshot(JSON.stringify(raw)).ok).toBe(false);
   });
+
+  it('round-trips a snapshot with five teams', () => {
+    const fiveTeamConfig: Config = { ...config, names: ['A', 'B', 'C', 'D', 'E'] };
+    const initial = createMatch(fiveTeamConfig, dataset, plan, 'match-5');
+    const state = reduce(
+      initial,
+      { type: 'OPEN', at: 0, matchId: 'match-5', revision: 0 },
+      { config: fiveTeamConfig, dataset, plan },
+    ).state;
+
+    const snapshot = createSnapshot({
+      matchId: 'match-5',
+      config: fiveTeamConfig,
+      effects: { sound: true, visuals: true },
+      dataset,
+      plan,
+      state,
+    });
+
+    const parsed = parseSnapshot(serializeSnapshot(snapshot));
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.snapshot.config.names).toHaveLength(5);
+      expect(parsed.snapshot.state.teams).toHaveLength(5);
+    }
+  });
 });

@@ -54,7 +54,7 @@ function validConfigShape(config: Config): boolean {
     if (!MODE_SET.has(block.mode)) return false;
     if (!Number.isInteger(block.count) || block.count < 1 || block.count > 99) return false;
   }
-  if (config.names.length < 2 || config.names.length > 3) return false;
+  if (config.names.length < 2 || config.names.length > 5) return false;
   if (![1, 3, 5, null].includes(config.limit)) return false;
   if (![10, 15, 30, 45, 60, null].includes(config.seconds)) return false;
   return true;
